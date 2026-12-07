@@ -1,0 +1,13 @@
+name = "vsl-contracts"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+CODE_PREFIX = "071226"
+# Chỉ origin (không có đường dẫn), nhiều nơi ngăn cách bằng dấu phẩy. Ví dụ GitHub Pages:
+ALLOWED_ORIGINS = "https://TEN-GITHUB.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vsl-contracts"
+database_id = "DÁN-ID-SAU-KHI-TẠO"

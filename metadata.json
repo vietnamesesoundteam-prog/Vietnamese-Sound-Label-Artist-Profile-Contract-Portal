@@ -1,0 +1,6 @@
+{
+  "name": "Vietnamese Sound Label – Artist Profile & Contract Portal",
+  "description": "Cổng đăng ký hồ sơ nghệ sĩ, cấp mã hợp đồng điện tử, ký kết trực tuyến và quản lý đơn dịch vụ của Vietnamese Sound Label x DaraNox.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

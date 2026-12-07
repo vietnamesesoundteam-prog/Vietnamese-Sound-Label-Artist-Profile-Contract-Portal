@@ -1,0 +1,928 @@
+import React, { useRef, useState } from 'react';
+import {
+  BASIC_QUESTIONS,
+  calculatePackageAmount,
+  CONDITIONAL_INPUTS,
+  formatVnd,
+  normalizeCodeInput,
+  normalizeText,
+  PACKAGES,
+  PLATFORM_LINKS,
+  PLUS_QUESTIONS,
+  PROFILE_KEYS,
+  type OrderRecord,
+  type PackageKey,
+  type PortalFormState,
+  type PublicConfig,
+} from '../data/contractData';
+import { exportContractPdf } from '../utils/pdfExport';
+import { LegalContractDocument } from './LegalContractDocument';
+import { type LegalModalType } from './LegalModals';
+
+interface ArtistPortalProps {
+  data: PortalFormState;
+  setData: React.Dispatch<React.SetStateAction<PortalFormState>>;
+  step: number;
+  setStep: React.Dispatch<React.SetStateAction<number>>;
+  questionIdx: number;
+  setQuestionIdx: React.Dispatch<React.SetStateAction<number>>;
+  config: PublicConfig;
+  existingOrders: OrderRecord[];
+  onLoginOrdersLoaded: (orders: OrderRecord[]) => void;
+  onOrderCreated: (order: OrderRecord) => void;
+  onOpenModal: (modal: LegalModalType) => void;
+  onOpenMultiService: () => void;
+}
+
+export const ArtistPortal: React.FC<ArtistPortalProps> = ({
+  data,
+  setData,
+  step,
+  setStep,
+  questionIdx,
+  setQuestionIdx,
+  config,
+  existingOrders,
+  onLoginOrdersLoaded,
+  onOrderCreated,
+  onOpenModal,
+  onOpenMultiService,
+}) => {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const docRef = useRef<HTMLDivElement | null>(null);
+
+  const updateField = <K extends keyof PortalFormState>(key: K, value: PortalFormState[K]) => {
+    setError('');
+    setData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleMultiOption = (key: 'b_content' | 'p_areas', option: string) => {
+    setError('');
+    setData((prev) => {
+      const current = prev[key] || [];
+      const exists = current.includes(option);
+      return {
+        ...prev,
+        [key]: exists ? current.filter((x) => x !== option) : [...current, option],
+      };
+    });
+  };
+
+  const goStep = (nextStep: number, jumpLastQuestion = false) => {
+    setError('');
+    setStatusMessage('');
+    setStep(nextStep);
+    if (jumpLastQuestion) {
+      if (nextStep === 3) {
+        const count =
+          (data.pkg === 'basic' ? BASIC_QUESTIONS.length : PLUS_QUESTIONS.length) +
+          (data.pkg === 'sig' ? 1 : 0);
+        setQuestionIdx(Math.max(0, count - 1));
+      } else if (nextStep === 4) {
+        setQuestionIdx(PLATFORM_LINKS.length - 1);
+      } else {
+        setQuestionIdx(0);
+      }
+    } else {
+      setQuestionIdx(0);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStep0Continue = async () => {
+    setError('');
+    if (data.has === 'new') {
+      goStep(1);
+      return;
+    }
+
+    const code = normalizeCodeInput(data.loginCode);
+    if (!code) {
+      setError('Hãy nhập số seri mã hợp đồng.');
+      return;
+    }
+    if (!data.loginEmail.trim()) {
+      setError('Hãy nhập email đã đăng ký để xác nhận.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, email: data.loginEmail.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Mã hợp đồng hoặc email chưa đúng.');
+
+      setData((prev) => ({
+        ...prev,
+        ...json.profile,
+        ...json.links,
+        reqId: prev.reqId || 'logged-in',
+        short: json.code || code,
+        code: json.fullCode || `${code}/HĐHT-VSL`,
+        terms: true,
+        savedOrderId: null,
+      }));
+      onLoginOrdersLoaded(json.orders || []);
+      goStep(2);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không kết nối được máy chủ, vui lòng thử lại.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    setError('');
+    if (
+      !data.fullName.trim() ||
+      !data.artist.trim() ||
+      !data.email.trim() ||
+      !data.phone.trim() ||
+      !data.addr.trim() ||
+      !data.role ||
+      !data.site ||
+      !data.src ||
+      !data.affil
+    ) {
+      setError('Vui lòng điền đủ các mục còn trống.');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(data.email.trim())) {
+      setError('Email chưa đúng định dạng.');
+      return;
+    }
+    if (
+      (data.site === 'Có' && !data.siteUrl.trim()) ||
+      (data.src === 'Khác' && !data.srcOther.trim()) ||
+      (data.affil.startsWith('Trực') && !data.affilName.trim())
+    ) {
+      setError('Vui lòng điền thông tin ở mục bạn vừa chọn.');
+      return;
+    }
+    if (!data.terms) {
+      setError('Bạn cần đồng ý với điều khoản đính kèm và chính sách quyền riêng tư.');
+      return;
+    }
+    if (data.reqId && data.code) {
+      goStep(2);
+      return;
+    }
+
+    const requestId = data.reqId || crypto.randomUUID();
+    if (!data.reqId) {
+      setData((prev) => ({ ...prev, reqId: requestId }));
+    }
+
+    const profilePayload = Object.fromEntries(
+      PROFILE_KEYS.map((k) => [k, data[k]]).filter(([, v]) => v !== undefined && v !== '')
+    );
+
+    setBusy(true);
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId,
+          terms: true,
+          profile: profilePayload,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Không thể tạo mã hợp đồng.');
+      setData((prev) => ({
+        ...prev,
+        reqId: requestId,
+        short: json.code,
+        code: json.fullCode || `${json.code}/HĐHT-VSL`,
+      }));
+      goStep(2);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không kết nối được máy chủ, vui lòng thử lại.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePackageContinue = () => {
+    setError('');
+    if (!data.pkg) {
+      setError('Hãy chọn một gói dịch vụ.');
+      return;
+    }
+    goStep(3);
+  };
+
+  const activeQuestions = data.pkg === 'basic' ? BASIC_QUESTIONS : PLUS_QUESTIONS;
+  const totalStep3Questions = activeQuestions.length + (data.pkg === 'sig' ? 1 : 0);
+
+  const handleStep3Next = () => {
+    setError('');
+    if (questionIdx < activeQuestions.length) {
+      const q = activeQuestions[questionIdx];
+      const rawVal = data[q.key];
+      const values = Array.isArray(rawVal) ? rawVal : rawVal ? [String(rawVal)] : [];
+      if (values.length === 0) {
+        setError('Hãy chọn một đáp án cho câu này.');
+        return;
+      }
+      const conditionalSelected = values.find((v) => CONDITIONAL_INPUTS[v]);
+      if (conditionalSelected) {
+        const subField = CONDITIONAL_INPUTS[conditionalSelected].field;
+        if (!String(data[subField] || '').trim()) {
+          setError(`Vui lòng điền thông tin ở mục «${conditionalSelected}».`);
+          return;
+        }
+      }
+    } else if (!data.sigConcept.trim()) {
+      setError('Vui lòng mô tả concept và yêu cầu thiết kế riêng.');
+      return;
+    }
+
+    if (questionIdx < totalStep3Questions - 1) {
+      setQuestionIdx((prev) => prev + 1);
+    } else {
+      goStep(4);
+    }
+  };
+
+  const handleStep4Next = () => {
+    setError('');
+    const currentLink = PLATFORM_LINKS[questionIdx];
+    if (currentLink.key !== 'others') {
+      const urlVal = String(data[currentLink.key] || '').trim();
+      if (urlVal && !/^https?:\/\//i.test(urlVal)) {
+        setError('Đường dẫn cần bắt đầu bằng https://');
+        return;
+      }
+    }
+    if (questionIdx < PLATFORM_LINKS.length - 1) {
+      setQuestionIdx((prev) => prev + 1);
+    } else {
+      handleSkipAllLinks();
+    }
+  };
+
+  const handleSkipAllLinks = () => {
+    setError('');
+    for (const item of PLATFORM_LINKS) {
+      if (item.key !== 'others') {
+        const val = String(data[item.key] || '').trim();
+        if (val && !/^https?:\/\//i.test(val)) {
+          setError(`${item.label} cần bắt đầu bằng https://`);
+          return;
+        }
+      }
+    }
+    goStep(5);
+  };
+
+  const handleSignAndDownloadPdf = async () => {
+    setError('');
+    if (!data.agree || normalizeText(data.signName) !== normalizeText(data.fullName)) {
+      setError('Hãy tích xác nhận và gõ đúng họ tên đã đăng ký để ký.');
+      return;
+    }
+    if (!docRef.current) return;
+
+    setBusy(true);
+    try {
+      if (!data.savedOrderId) {
+        setStatusMessage('Đang lưu đơn lên hệ thống…');
+        const answerKeys = [
+          ...BASIC_QUESTIONS.map((q) => q.key),
+          ...PLUS_QUESTIONS.map((q) => q.key),
+          'plusStyleOther',
+          'hex',
+          'ref',
+          'sigConcept',
+          'sigDomain',
+          'sigAssets',
+        ] as Array<keyof PortalFormState>;
+
+        const answers = Object.fromEntries(
+          answerKeys
+            .map((k) => [k, data[k]])
+            .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
+        );
+        const links = Object.fromEntries(
+          PLATFORM_LINKS.map((l) => [l.key, data[l.key]]).filter(([, v]) => Boolean(v))
+        );
+
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: data.short,
+            email: data.email,
+            service: 'artist-profile',
+            package: data.pkg || 'basic',
+            months: data.mo || 1,
+            signName: data.signName.trim(),
+            answers,
+            links,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Không thể lưu đơn hợp đồng.');
+
+        setData((prev) => ({ ...prev, savedOrderId: json.orderId }));
+        onOrderCreated({
+          id: json.orderId,
+          seq: Number(data.short.split('-').pop() || 0),
+          service: 'artist-profile',
+          package: data.pkg || 'basic',
+          months: data.mo || 1,
+          amount: json.amount,
+          answers: JSON.stringify(answers),
+          sign_name: data.signName.trim(),
+          status: json.status || 'pending_payment',
+          created_at: new Date().toISOString(),
+        });
+      }
+
+      setStatusMessage('Đang tạo PDF…');
+      await exportContractPdf(docRef.current, data.short);
+      setStatusMessage(
+        'Đã tạo hợp đồng PDF. Gửi tệp này cùng tư liệu (ảnh, Biography…) và chứng từ thanh toán tới vietnamesesoundteam@gmail.com để Vietnamese Sound Label thiết lập hồ sơ.'
+      );
+    } catch (err) {
+      setError(`Không tạo được PDF: ${err instanceof Error ? err.message : String(err)}`);
+      setStatusMessage('');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const renderOptions = (
+    key: keyof PortalFormState,
+    options: string[],
+    multi = false,
+    vertical = false
+  ) => (
+    <div className={`vsl-opts${vertical ? ' col' : ''}`}>
+      {options.map((opt) => {
+        const raw = data[key];
+        const isChecked = multi
+          ? Array.isArray(raw) && raw.includes(opt)
+          : String(raw) === opt;
+        const sub = CONDITIONAL_INPUTS[opt];
+
+        return (
+          <React.Fragment key={opt}>
+            <label className="vsl-opt">
+              <input
+                type={multi ? 'checkbox' : 'radio'}
+                name={String(key)}
+                checked={isChecked}
+                onChange={() => {
+                  if (multi) {
+                    toggleMultiOption(key as 'b_content' | 'p_areas', opt);
+                  } else {
+                    updateField(key, opt as never);
+                  }
+                }}
+              />
+              <span>{opt}</span>
+            </label>
+            {sub && isChecked && (
+              <div className="vsl-sub">
+                <label className="vsl-fld">
+                  <input
+                    className="vsl-input"
+                    type="text"
+                    value={String(data[sub.field] || '')}
+                    onChange={(e) => updateField(sub.field, e.target.value as never)}
+                    placeholder={sub.placeholder}
+                  />
+                </label>
+              </div>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <>
+      {step === 0 && (
+        <>
+          <section className="vsl-hero">
+            <img className="vsl-logo-big" src="/vsl-logo.jpg" alt="Vietnamese Sound Label" />
+            <h1>
+              Xin chào, chào mừng bạn đến với{' '}
+              <span className="vsl-gt">Vietnamese Sound Label</span>.
+            </h1>
+            <p className="vsl-mut">Trước khi bắt đầu, xin hãy đăng nhập theo nội dung sau.</p>
+          </section>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn đã có mã hợp đồng chưa?</legend>
+            <div className="vsl-opts col">
+              <label className="vsl-opt">
+                <input
+                  type="radio"
+                  name="has"
+                  checked={data.has === 'new'}
+                  onChange={() => updateField('has', 'new')}
+                />
+                <span>Chưa có</span>
+              </label>
+
+              <label className="vsl-opt">
+                <input
+                  type="radio"
+                  name="has"
+                  checked={data.has === 'old'}
+                  onChange={() => updateField('has', 'old')}
+                />
+                <span>Tôi đã có mã hợp đồng</span>
+              </label>
+
+              {data.has === 'old' && (
+                <div className="vsl-sub">
+                  <label className="vsl-fld">
+                    <input
+                      className="vsl-input"
+                      type="text"
+                      value={data.loginCode}
+                      onChange={(e) => updateField('loginCode', e.target.value)}
+                      placeholder={`Nhập số seri mã hợp đồng của bạn (VD: ${config.codePrefix}-1)`}
+                    />
+                  </label>
+                  <label className="vsl-fld">
+                    <input
+                      className="vsl-input"
+                      type="email"
+                      value={data.loginEmail}
+                      onChange={(e) => updateField('loginEmail', e.target.value)}
+                      placeholder="Email đã dùng khi đăng ký (để xác nhận)"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+          </fieldset>
+
+          {error && <div className="vsl-err">{error}</div>}
+          <button type="button" className="vsl-btn" disabled={busy} onClick={handleStep0Continue}>
+            {busy ? 'Đang kiểm tra…' : 'Tiếp tục'}
+          </button>
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <h2 className="vsl-h2">Đăng ký thông tin nghệ sĩ</h2>
+          <p className="vsl-mut">Khai báo một lần, tự động áp dụng cho những lần sau.</p>
+
+          <label className="vsl-fld">
+            <span>Họ và tên của bạn</span>
+            <input
+              className="vsl-input"
+              type="text"
+              value={data.fullName}
+              onChange={(e) => updateField('fullName', e.target.value)}
+            />
+          </label>
+          <label className="vsl-fld">
+            <span>Nghệ danh (Artist Name)</span>
+            <input
+              className="vsl-input"
+              type="text"
+              value={data.artist}
+              onChange={(e) => updateField('artist', e.target.value)}
+            />
+          </label>
+          <label className="vsl-fld">
+            <span>Email liên hệ</span>
+            <input
+              className="vsl-input"
+              type="email"
+              value={data.email}
+              onChange={(e) => updateField('email', e.target.value)}
+            />
+          </label>
+          <label className="vsl-fld">
+            <span>Số điện thoại/Zalo</span>
+            <input
+              className="vsl-input"
+              type="tel"
+              value={data.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+            />
+          </label>
+          <label className="vsl-fld">
+            <span>Địa chỉ thường trú</span>
+            <input
+              className="vsl-input"
+              type="text"
+              value={data.addr}
+              onChange={(e) => updateField('addr', e.target.value)}
+            />
+          </label>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn đang đăng ký với tư cách nào?</legend>
+            {renderOptions('role', ['Nghệ sĩ cá nhân', 'Đại diện nghệ sĩ', 'Quản lý', 'Label'])}
+          </fieldset>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn đã có trang Artist Profile hoặc website riêng chưa?</legend>
+            {renderOptions('site', ['Có', 'Chưa'])}
+          </fieldset>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn biết đến Artist Profile thông qua đâu?</legend>
+            {renderOptions('src', ['Facebook', 'TikTok', 'Bạn bè', 'Khác'])}
+          </fieldset>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn đang hoạt động độc lập hay trực thuộc một đơn vị quản lý/label nào?</legend>
+            {renderOptions('affil', ['Độc lập', 'Trực thuộc đơn vị quản lý/label'])}
+          </fieldset>
+
+          <label className="vsl-opt vsl-chk">
+            <input
+              type="checkbox"
+              checked={data.terms}
+              onChange={(e) => updateField('terms', e.target.checked)}
+            />
+            <span>
+              Tôi đồng ý với{' '}
+              <button type="button" className="vsl-lnk" onClick={() => onOpenModal('terms')}>
+                điều khoản đính kèm
+              </button>{' '}
+              và{' '}
+              <button type="button" className="vsl-lnk" onClick={() => onOpenModal('privacy')}>
+                chính sách quyền riêng tư
+              </button>
+              .
+            </span>
+          </label>
+
+          {error && <div className="vsl-err">{error}</div>}
+          <div className="vsl-nav">
+            <button type="button" className="vsl-btn ghost" onClick={() => goStep(0)}>
+              Quay lại
+            </button>
+            <button type="button" className="vsl-btn" disabled={busy} onClick={handleRegister}>
+              {busy ? 'Đang tạo mã…' : data.code ? 'Tiếp tục' : 'Tạo mã hợp đồng'}
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <h2 className="vsl-h2">Chọn gói dịch vụ</h2>
+          <div className="vsl-promo">
+            <b>✦ Tháng đầu chỉ 28.000đ – bước chân đầu tiên lên sân khấu số của bạn</b>
+            <span>
+              Mở khóa Artist Basic với ưu đãi mở màn. Chọn gói 3, 6 hoặc 12 tháng để giữ trọn
+              28.000đ mỗi tháng: đi càng xa, bạn càng tiết kiệm.
+            </span>
+          </div>
+
+          <div className="vsl-pk">
+            {(Object.keys(PACKAGES) as PackageKey[]).map((pkgKey) => {
+              const p = PACKAGES[pkgKey];
+              return (
+                <label key={pkgKey} className="vsl-card">
+                  <input
+                    type="radio"
+                    name="pkg"
+                    checked={data.pkg === pkgKey}
+                    onChange={() => updateField('pkg', pkgKey)}
+                  />
+                  <h3>{p.name}</h3>
+                  <em>{p.subtitle}</em>
+                  <div className="vsl-pr">
+                    {pkgKey === 'basic' ? (
+                      <>
+                        <s>{formatVnd(49000)}</s>
+                        <b>28.000đ</b>
+                      </>
+                    ) : (
+                      <b>{formatVnd(p.listPrice)}</b>
+                    )}
+                    <small>/tháng</small>
+                  </div>
+                  <p>{p.summary}</p>
+                  <ul>
+                    {p.features.map((feat) => (
+                      <li key={feat}>{feat}</li>
+                    ))}
+                  </ul>
+                </label>
+              );
+            })}
+          </div>
+
+          <fieldset className="vsl-fieldset">
+            <legend>Thời hạn đăng ký</legend>
+            <div className="vsl-opts">
+              {[1, 3, 6, 12].map((months) => (
+                <label key={months} className="vsl-opt">
+                  <input
+                    type="radio"
+                    name="mo"
+                    checked={data.mo === months}
+                    onChange={() => updateField('mo', months)}
+                  />
+                  <span>{months} tháng</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {data.pkg && (
+            <div className="vsl-sum">
+              <b>
+                {PACKAGES[data.pkg].name} · {data.mo} tháng
+              </b>
+              <br />
+              <span className="vsl-tot font-mono-tabular">
+                {formatVnd(calculatePackageAmount(data.pkg, data.mo))}
+              </span>
+              {data.pkg === 'basic' ? (
+                <small>
+                  Tiết kiệm{' '}
+                  {formatVnd(49000 * data.mo - calculatePackageAmount(data.pkg, data.mo))} so với
+                  giá niêm yết {formatVnd(49000 * data.mo)}
+                </small>
+              ) : (
+                <small>
+                  Giá niêm yết ({formatVnd(PACKAGES[data.pkg].listPrice)} × {data.mo} tháng)
+                </small>
+              )}
+            </div>
+          )}
+
+          {existingOrders.length > 0 && (
+            <p className="vsl-mut" style={{ fontSize: '14px' }}>
+              Mã này đã có {existingOrders.length} đơn trước đó.{' '}
+              <button type="button" className="vsl-lnk" onClick={onOpenMultiService}>
+                Xem lịch sử đơn hoặc đăng ký dịch vụ khác
+              </button>
+            </p>
+          )}
+
+          {error && <div className="vsl-err">{error}</div>}
+          <div className="vsl-nav">
+            <button
+              type="button"
+              className="vsl-btn ghost"
+              onClick={() => goStep(data.code && data.has === 'old' ? 0 : 1)}
+            >
+              Quay lại
+            </button>
+            <button type="button" className="vsl-btn" onClick={handlePackageContinue}>
+              Tiếp tục
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 3 && data.pkg && (
+        <>
+          <h2 className="vsl-h2">
+            {PACKAGES[data.pkg].name} –{' '}
+            {data.pkg === 'basic'
+              ? 'Thiết lập hồ sơ'
+              : data.pkg === 'plus'
+                ? 'Cá nhân hóa nâng cao'
+                : 'Thiết kế riêng'}
+          </h2>
+          <div className="vsl-pg">
+            <span>
+              Câu {Math.min(questionIdx, totalStep3Questions - 1) + 1}/{totalStep3Questions}
+            </span>
+            <i>
+              <b
+                style={{
+                  width: `${((Math.min(questionIdx, totalStep3Questions - 1) + 1) / totalStep3Questions) * 100}%`,
+                }}
+              />
+            </i>
+          </div>
+
+          <div key={questionIdx} className="vsl-qa">
+            {questionIdx < activeQuestions.length ? (
+              <fieldset className="vsl-fieldset">
+                <legend>{activeQuestions[questionIdx].question}</legend>
+                {renderOptions(
+                  activeQuestions[questionIdx].key,
+                  activeQuestions[questionIdx].options,
+                  Boolean(activeQuestions[questionIdx].multi),
+                  true
+                )}
+              </fieldset>
+            ) : (
+              <fieldset className="vsl-fieldset">
+                <legend>Thông tin thiết kế riêng</legend>
+                <p className="vsl-mut">Hai bên sẽ trao đổi chi tiết hơn khi tư vấn.</p>
+                <label className="vsl-fld">
+                  <span>Concept, định hướng thương hiệu và yêu cầu thiết kế riêng</span>
+                  <textarea
+                    className="vsl-input"
+                    rows={3}
+                    value={data.sigConcept}
+                    onChange={(e) => updateField('sigConcept', e.target.value)}
+                  />
+                </label>
+                <label className="vsl-fld">
+                  <span>Tên miền riêng mong muốn (nếu có)</span>
+                  <input
+                    className="vsl-input"
+                    type="text"
+                    value={data.sigDomain}
+                    onChange={(e) => updateField('sigDomain', e.target.value)}
+                  />
+                </label>
+                <label className="vsl-fld">
+                  <span>Tư liệu nhận diện sẵn có (logo, bảng màu, phông chữ)</span>
+                  <textarea
+                    className="vsl-input"
+                    rows={3}
+                    value={data.sigAssets}
+                    onChange={(e) => updateField('sigAssets', e.target.value)}
+                  />
+                </label>
+              </fieldset>
+            )}
+          </div>
+
+          {error && <div className="vsl-err">{error}</div>}
+          <div className="vsl-nav">
+            <button
+              type="button"
+              className="vsl-btn ghost"
+              onClick={() => {
+                if (questionIdx > 0) setQuestionIdx((prev) => prev - 1);
+                else goStep(2);
+              }}
+            >
+              Quay lại
+            </button>
+            <button type="button" className="vsl-btn" onClick={handleStep3Next}>
+              {questionIdx === totalStep3Questions - 1 ? 'Tiếp tục' : 'Câu tiếp theo'}
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 4 && (
+        <>
+          <h2 className="vsl-h2">Âm nhạc và các nền tảng liên kết</h2>
+          <div className="vsl-pg">
+            <span>
+              Mục {questionIdx + 1}/{PLATFORM_LINKS.length}
+            </span>
+            <i>
+              <b style={{ width: `${((questionIdx + 1) / PLATFORM_LINKS.length) * 100}%` }} />
+            </i>
+          </div>
+
+          <div key={questionIdx} className="vsl-qa">
+            <p className="vsl-mut">
+              Không bắt buộc: chỉ dán nền tảng bạn có, mục nào chưa có cứ bỏ qua nhé.
+            </p>
+            {(() => {
+              const current = PLATFORM_LINKS[questionIdx];
+              return (
+                <label className="vsl-fld">
+                  <span>{current.label}</span>
+                  {current.key === 'others' ? (
+                    <textarea
+                      className="vsl-input"
+                      rows={3}
+                      value={String(data[current.key] || '')}
+                      onChange={(e) => updateField(current.key, e.target.value as never)}
+                    />
+                  ) : (
+                    <input
+                      className="vsl-input"
+                      type="url"
+                      placeholder="https://"
+                      value={String(data[current.key] || '')}
+                      onChange={(e) => updateField(current.key, e.target.value as never)}
+                    />
+                  )}
+                </label>
+              );
+            })()}
+          </div>
+
+          {error && <div className="vsl-err">{error}</div>}
+          <div className="vsl-nav">
+            <button
+              type="button"
+              className="vsl-btn ghost"
+              onClick={() => {
+                if (questionIdx > 0) setQuestionIdx((prev) => prev - 1);
+                else goStep(3, true);
+              }}
+            >
+              Quay lại
+            </button>
+            <button type="button" className="vsl-btn" onClick={handleStep4Next}>
+              {(() => {
+                const hasValue = Boolean(String(data[PLATFORM_LINKS[questionIdx].key] || '').trim());
+                const isLast = questionIdx === PLATFORM_LINKS.length - 1;
+                if (hasValue) return isLast ? 'Xem hợp đồng' : 'Tiếp theo';
+                return isLast ? 'Bỏ qua và xem hợp đồng' : 'Bỏ qua mục này';
+              })()}
+            </button>
+          </div>
+          <p style={{ textAlign: 'center', margin: '16px 0 0' }}>
+            <button type="button" className="vsl-lnk" onClick={handleSkipAllLinks}>
+              Bỏ qua các mục còn lại và xem hợp đồng
+            </button>
+          </p>
+        </>
+      )}
+
+      {step === 5 && data.pkg && (
+        <>
+          <h2 className="vsl-h2">Hợp đồng của bạn</h2>
+          <div className="vsl-box no-print">
+            <p>
+              <b>Số hợp đồng:</b> {data.code}
+            </p>
+            <p>
+              <b>Gói:</b> {PACKAGES[data.pkg].name} · {data.mo} tháng ·{' '}
+              <b>{formatVnd(calculatePackageAmount(data.pkg, data.mo))}</b>
+            </p>
+            <p>
+              <b>Thanh toán:</b> chuyển khoản trước, nội dung ghi <b>{data.code}</b>
+              {config.bankNo
+                ? ` · ${config.bankNo} – ${config.bankName} – ${config.bankOwner}`
+                : ''}
+            </p>
+          </div>
+
+          <div className="vsl-docwrap">
+            <LegalContractDocument data={data} config={config} docRef={docRef} />
+          </div>
+
+          <div className="vsl-box no-print">
+            <label className="vsl-opt vsl-chk">
+              <input
+                type="checkbox"
+                checked={data.agree}
+                onChange={(e) => updateField('agree', e.target.checked)}
+              />
+              <span>
+                Tôi đã đọc và đồng ý với hợp đồng, điều khoản đính kèm và chính sách quyền riêng tư.
+              </span>
+            </label>
+
+            <label className="vsl-fld">
+              <span>Gõ đúng họ tên của bạn để ký xác nhận</span>
+              <input
+                className="vsl-input"
+                type="text"
+                value={data.signName}
+                onChange={(e) => updateField('signName', e.target.value)}
+                placeholder={data.fullName}
+              />
+            </label>
+
+            {error && <div className="vsl-err">{error}</div>}
+            <div className="vsl-nav">
+              <button type="button" className="vsl-btn ghost" onClick={() => goStep(4, true)}>
+                Quay lại
+              </button>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button type="button" className="vsl-btn ghost" onClick={() => window.print()}>
+                  In hợp đồng
+                </button>
+                <button
+                  type="button"
+                  className="vsl-btn"
+                  disabled={busy}
+                  onClick={handleSignAndDownloadPdf}
+                >
+                  {busy ? 'Đang tạo PDF…' : 'Tải hợp đồng PDF'}
+                </button>
+              </div>
+            </div>
+            {statusMessage && (
+              <p className="vsl-mut" style={{ marginTop: '12px', marginBottom: 0 }}>
+                {statusMessage}
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+};

@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Vietnamese Sound Label – Đăng ký Artist Profile</title>
+<meta name="claude:search" content="Trang đăng ký hồ sơ Artist Profile của Vietnamese Sound Label x DaraNox. Nghệ sĩ nhập mã hợp đồng hoặc tạo mã mới, chọn gói Basic, Plus, Signature, trả lời từng câu hỏi thiết lập hồ sơ rồi xuất hợp đồng PDF. Giao diện kính mờ, nền sóng động và nhạc ambient.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1633;--bg:#f7f2fb;--card:#fff;--ln:#e0d8ee;--acc:#4a35e8;--on:#fff;--soft:#ece8fd;--mut:#6b6485;--hot:#d6246a;--pk:#f4a9c6;--sk:#a3c2f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#f3efff;--bg:#0e0b1d;--card:#191430;--ln:#2f2954;--acc:#a592ff;--on:#120e24;--soft:#272052;--mut:#a9a1cf;--hot:#ff7aa9;--pk:#ff7eb6;--sk:#6f9bff}}
+:root[data-theme=dark]{--ink:#f3efff;--bg:#0e0b1d;--card:#191430;--ln:#2f2954;--acc:#a592ff;--on:#120e24;--soft:#272052;--mut:#a9a1cf;--hot:#ff7aa9;--pk:#ff7eb6;--sk:#6f9bff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+#shell{background:var(--bg);min-height:100vh;padding-bottom:90px}
+header,main,footer{max-width:760px;margin:auto;padding:0 20px}header{padding-top:22px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em}
+#st{display:flex;gap:6px;list-style:none;padding:0;margin:16px 0 0;overflow-x:auto}
+#st li{display:flex;align-items:center;gap:7px;flex:1 0 auto;font-size:13px;color:var(--mut)}
+#st i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ln);font-size:12px;font-weight:700}
+#st .on{color:var(--ink);font-weight:700}#st .on i{background:var(--acc);border-color:var(--acc);color:var(--on)}#st .done i{background:var(--soft);border-color:var(--acc);color:var(--acc)}
+@media(max-width:640px){#st b{display:none}#st .on b{display:inline}}
+.bn{margin-top:14px;padding:10px 14px;background:var(--soft);border-radius:10px;font-size:14px;word-break:break-all}
+main{padding-top:26px}h1{font-size:clamp(28px,6vw,40px);line-height:1.15;letter-spacing:-.025em;margin:18px 0 10px}h2{font-size:24px;letter-spacing:-.015em;margin:0 0 4px}
+.mut{color:var(--mut);margin:0 0 18px}
+.hero{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:22px}
+.vinyl{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 15%,#0d0b14 15% 18%,transparent 18%),conic-gradient(transparent 0 38%,rgba(255,255,255,.2) 48%,transparent 58% 88%,rgba(255,255,255,.12) 94%,transparent),repeating-radial-gradient(circle,#15121f 0 2px,#2a2540 2px 4px);animation:sp 2s cubic-bezier(.2,.7,.2,1) 1}
+@keyframes sp{from{transform:rotate(-540deg)}}@media(prefers-reduced-motion:reduce){.vinyl{animation:none}}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts.col{flex-direction:column;align-items:flex-start}
+.opt{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--ln);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px}
+.opt input{position:absolute;opacity:0;width:0;height:0}.opt:has(input:checked){border-color:var(--acc);background:var(--soft);font-weight:500}.opt:has(input:focus-visible),.card:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.chk{border-radius:12px;align-items:flex-start;margin:6px 0 16px}.chk input{position:static;opacity:1;width:auto;height:auto;margin-top:5px}
+.sub{flex-basis:100%;width:100%;padding:2px 0 4px 6px}
+.fld{display:block;margin-bottom:14px}.fld span{display:block;font-weight:500;font-size:14px;margin-bottom:5px}
+input[type=text],input[type=email],input[type=tel],input:not([type]),textarea{width:100%;padding:11px 13px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ln);border-radius:10px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:13px 22px;cursor:pointer}.btn:disabled{opacity:.6}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ln)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.lnk{font:inherit;background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer}
+#err{color:var(--hot);font-weight:500;margin:0 0 12px}#err:empty{display:none}
+.promo{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;margin:16px 0}.promo b{font-size:18px;display:block}.promo span{font-size:14px;opacity:.85}
+.pk{display:grid;gap:14px;margin-bottom:22px}@media(min-width:700px){.pk{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;display:block;background:var(--card);border:1.5px solid var(--ln);border-radius:14px;padding:18px;cursor:pointer}.card input{position:absolute;opacity:0}
+.card:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 4px var(--soft)}.card h3{margin:0;font-size:19px}.card em{color:var(--mut);font-size:14px}
+.pr{margin:10px 0 6px}.pr b{font-size:24px;letter-spacing:-.02em}.pr s{color:var(--mut);margin-right:4px}.pr small{color:var(--mut)}.card p{font-size:14px;margin:0 0 8px}.card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--mut)}
+#sum{background:var(--card);border:1.5px solid var(--ln);border-radius:12px;padding:12px 16px;margin-bottom:18px}#sum:empty{display:none}#sum small{display:block;color:var(--mut)}.tot{font-weight:800;font-size:20px;color:var(--acc)}
+.docwrap{background:#fff;color:#000;border:1px solid var(--ln);border-radius:10px;padding:26px 22px;overflow-x:auto;margin:14px 0}
+.doc{width:680px;margin:auto;font:15px/1.5 "Times New Roman",Times,"Liberation Serif",serif;color:#000;text-align:justify;background:#fff}
+.doc h1{font-size:19px;text-align:center;margin:0 0 4px;letter-spacing:0}.doc h2{font-size:16px;margin:18px 0 6px;letter-spacing:0}.doc h3{font-size:15px;margin:12px 0 4px}.doc p{margin:5px 0}.doc>p:nth-child(2){text-align:center}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0}.doc th,.doc td{border:1px solid #000;padding:4px 7px;text-align:left;vertical-align:top;font-weight:400}.doc thead tr:first-child th{font-weight:700;background:#eee}.doc ul{margin:4px 0;padding-left:22px}
+.box{background:var(--card);border:1.5px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:16px}.box p{margin:4px 0}
+#mod{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}#mod .box{max-width:560px;max-height:82vh;overflow:auto;margin:0}#mod h3{margin:0 0 8px}#mod li{margin-bottom:6px;font-size:14.5px}
+footer{padding-top:30px;font-size:13px;color:var(--mut)}
+.pv{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1.5px solid var(--ln);font-size:13px;color:var(--mut)}.pv .btn{padding:9px 14px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(60vmax 50vmax at 88% 6%,color-mix(in srgb,var(--pk) 45%,transparent),transparent 62%),radial-gradient(55vmax 45vmax at 4% 96%,color-mix(in srgb,var(--sk) 45%,transparent),transparent 62%)}
+.waves{position:absolute;left:0;top:0;width:200%;height:100%;animation:wv var(--s) linear infinite var(--r,normal),bob var(--b) ease-in-out infinite alternate}.waves .ln{fill:none;stroke-opacity:.55;stroke-width:1.6;vector-effect:non-scaling-stroke}
+@keyframes wv{to{transform:translateX(-50%)}}@keyframes bob{to{translate:0 24px}}
+header,main,footer{position:relative;z-index:1}header{padding-right:66px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}.logo{width:42px;height:42px;flex:none;border-radius:11px;object-fit:cover;box-shadow:0 2px 10px #0003}
+.logo.big{width:132px;height:132px;border-radius:50%;margin-bottom:6px;animation:sp 1.8s cubic-bezier(.2,.7,.2,1) 1}
+#mu{position:fixed;z-index:6;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ln);background:var(--card);color:var(--ink);font-size:19px;cursor:pointer;display:grid;place-items:center}
+#mu[aria-pressed=false]::after{content:"";position:absolute;width:2px;height:24px;background:currentColor;border-radius:2px;transform:rotate(45deg)}.music #mu{border-color:var(--acc);color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.waves,.logo.big{animation:none}}
+/* ---- giao diện v2: kính mờ, nút gradient, bước tiến gọn ---- */
+header,main,footer{max-width:820px}header{padding-right:66px}footer{text-align:center}
+main{margin:22px auto 0;width:calc(100% - 32px);padding:30px 28px;background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent);border-radius:26px;box-shadow:0 24px 70px -28px #0007}
+@media(max-width:560px){main{padding:22px 16px;border-radius:20px}}
+#st{gap:0;overflow:visible;margin-top:18px}#st li{flex:0 0 auto}#st li:not(:last-child){flex:1 1 auto}#st li:not(:last-child)::after{content:"";flex:1;height:2px;min-width:10px;background:var(--ln);margin:0 8px;border-radius:2px}#st .done::after{background:var(--acc)}#st b{display:none}#st .on b{display:inline}
+.hero{align-items:center;text-align:center;margin-bottom:26px}.hero h1{font-size:clamp(24px,4.6vw,34px);margin:18px 0 8px}
+.logo.big{width:124px;height:124px;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--acc),0 18px 50px -10px color-mix(in srgb,var(--pk) 75%,transparent)}
+.gt{background:linear-gradient(90deg,var(--hot),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.opt{gap:10px;transition:border-color .15s,background .15s}.opt::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:1.6px solid var(--mut)}.opt:has(input[type=checkbox])::before{border-radius:5px}.opt:has(input:checked)::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card)}.chk::before{display:none}
+.opts.col{width:100%}.opts.col .opt{width:100%;border-radius:16px;padding:15px 18px}
+.btn{background:linear-gradient(135deg,var(--acc),var(--hot));box-shadow:0 10px 26px -10px color-mix(in srgb,var(--acc) 80%,transparent);transition:transform .15s}.btn:hover:not(:disabled){transform:translateY(-1px)}.btn.ghost{box-shadow:none}
+input[type=text],input[type=email],input[type=tel],input:not([type]),textarea{border-radius:12px}input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+.promo{background:linear-gradient(120deg,var(--acc),var(--hot));color:var(--on);border-radius:18px;box-shadow:0 14px 34px -16px color-mix(in srgb,var(--hot) 80%,transparent)}.promo span{opacity:.95}
+.card{border-radius:18px;transition:transform .18s,box-shadow .18s}.card:hover{transform:translateY(-3px)}
+.pv{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pg{display:flex;align-items:center;gap:12px;margin:10px 0 20px;font-size:13px;color:var(--mut)}.pg i{flex:1;height:5px;border-radius:5px;background:var(--ln);overflow:hidden}.pg b{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--hot));border-radius:5px}
+.qa{animation:qin .28s ease-out}.qa legend{font-size:18px;line-height:1.35;margin-bottom:12px}@keyframes qin{from{opacity:0;transform:translateX(18px)}}@media(prefers-reduced-motion:reduce){.qa{animation:none}}
+input[type=url]{width:100%;padding:11px 13px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ln);border-radius:12px}input[type=url]:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+@media print{.nop,.pv,#mu,#bg,header,footer,#mod{display:none!important}#shell{background:#fff;padding:0}main{max-width:none;padding:0}.docwrap{border:0;padding:0}}
+</style></head><body>
+<div id="shell"><div id="bg"></div><header><div class="brand"><img class="logo" id="lg" alt="Logo Vietnamese Sound Label"><span>Vietnamese Sound Label x DaraNox</span></div><ol id="st"></ol><div id="bn"></div></header><main id="app"></main>
+<footer>Hỗ trợ: vietnamesesoundteam@gmail.com · <button class="lnk" data-m="t">Điều khoản đính kèm</button> · <button class="lnk" data-m="p">Chính sách quyền riêng tư</button></footer></div>
+<button id="mu" onclick="mus()" aria-pressed="false" aria-label="Bật/tắt nhạc nền" title="Bật nhạc nền">♪</button>
+<div class="pv" id="pv"></div>
+<div id="mod" hidden><div class="box"><h3 id="mt"></h3><div id="mb"></div><button class="btn" onclick="mod.hidden=true">Đóng</button></div></div>
+<template id="ct"><h1>HỢP ĐỒNG HỢP TÁC CUNG CẤP DỊCH VỤ ARTIST PROFILE</h1>
+<p><em>(Số: <span class="f" data-f="no">071226/HĐHT-VSL</span>)</em></p>
+<p>Hợp đồng này được lập và ký ngày <span class="f" data-f="d" data-ph="[...]">[...]</span> tháng <span class="f" data-f="m" data-ph="[...]">[...]</span> năm <span class="f" data-f="y" data-ph="[Y]">[Y]</span>, giữa các bên sau:</p>
+<h2>THÔNG TIN CÁC BÊN</h2>
+<h3>BÊN A – BÊN CUNG CẤP DỊCH VỤ</h3>
+<table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Thông tin</th>
+<th>Nội dung</th>
+</tr>
+<tr class="odd">
+<th>Tên thương hiệu</th>
+<th>Vietnamese Sound Label</th>
+</tr>
+<tr class="header">
+<th>Người đại diện theo pháp luật</th>
+<th>Nguyễn Minh Huy</th>
+</tr>
+<tr class="odd">
+<th>Địa chỉ</th>
+<th>Toà Carillon 7, 33 Lương Minh Nguyệt, phường Phú Thạnh, TP. Hồ Chí Minh</th>
+</tr>
+<tr class="header">
+<th>Email liên hệ</th>
+<th>nmhuy.pharma@gmail.com hoặc vietnamesesoundteam@gmail.com</th>
+</tr>
+<tr class="odd">
+<th>Tài khoản nhận thanh toán</th>
+<th><span class="f" data-f="bankNo" data-ph="[Số tài khoản]">[Số tài khoản]</span> – <span class="f" data-f="bankName" data-ph="[Ngân hàng]">[Ngân hàng]</span> – <span class="f" data-f="bankOwner" data-ph="[Chủ tài khoản]">[Chủ tài khoản]</span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<h3>BÊN B – NGHỆ SĨ / ĐƠN VỊ ĐĂNG KÝ</h3>
+<p><em>Thông tin lấy từ Biểu mẫu Đăng ký thông tin nghệ sĩ, khai báo một lần và áp dụng cho các lần sau.</em></p>
+<table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Thông tin</th>
+<th>Nội dung</th>
+</tr>
+<tr class="odd">
+<th>Họ và tên thật</th>
+<th><span class="f" data-f="fullName" data-ph="[Họ và tên]">[Họ và tên]</span></th>
+</tr>
+<tr class="header">
+<th>Nghệ danh (Artist Name)</th>
+<th><span class="f" data-f="artist" data-ph="[Nghệ danh]">[Nghệ danh]</span></th>
+</tr>
+<tr class="odd">
+<th>Địa chỉ thường trú</th>
+<th><span class="f" data-f="addr" data-ph="[Địa chỉ]">[Địa chỉ]</span></th>
+</tr>
+<tr class="header">
+<th>Số điện thoại/Zalo</th>
+<th><span class="f" data-f="phone" data-ph="[Số điện thoại/Zalo]">[Số điện thoại/Zalo]</span></th>
+</tr>
+<tr class="odd">
+<th>Email</th>
+<th><span class="f" data-f="email" data-ph="[Email]">[Email]</span></th>
+</tr>
+<tr class="header">
+<th>Tư cách đăng ký</th>
+<th><span class="cbg" data-g="role">☐ Nghệ sĩ cá nhân ☐ Đại diện nghệ sĩ ☐ Quản lý ☐ Label</span></th>
+</tr>
+<tr class="odd">
+<th>Hình thức hoạt động</th>
+<th><span class="cbg" data-g="affil">☐ Độc lập ☐ Trực thuộc đơn vị quản lý/label: <span class="f" data-f="affilName" data-ph="[Tên đơn vị]">[Tên đơn vị]</span></span></th>
+</tr>
+<tr class="header">
+<th>Trang Artist Profile/website riêng</th>
+<th><span class="cbg" data-g="site">☐ Đã có: <span class="f" data-f="siteUrl" data-ph="[Đường dẫn]">[Đường dẫn]</span> ☐ Chưa có</span></th>
+</tr>
+<tr class="odd">
+<th>Biết đến dịch vụ qua</th>
+<th><span class="cbg" data-g="src">☐ Facebook ☐ TikTok ☐ Bạn bè ☐ Khác: <span class="f" data-f="srcOther" data-ph="[...]">[...]</span></span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>Bên A và Bên B sau đây gọi riêng là “Bên” và gọi chung là “Hai Bên”. Hai Bên thống nhất ký kết Hợp đồng Hợp tác Cung cấp Dịch vụ Artist Profile (“Hợp đồng”) với các điều khoản sau:</p>
+<h2>ĐIỀU 1: MỤC ĐÍCH VÀ PHẠM VI HỢP TÁC</h2>
+<p>1.1. Bên A cung cấp và Bên B sử dụng dịch vụ thiết lập, thiết kế và duy trì trang hồ sơ nghệ sĩ trực tuyến (Artist Profile) trên hệ thống DaraNox, theo gói dịch vụ quy định tại Điều 2.</p>
+<p>1.2. Hợp đồng này là văn bản gốc (Master Agreement). Thông tin đăng ký của Bên B chỉ khai báo một lần và áp dụng cho các lần sử dụng, nâng cấp, gia hạn sau đó. Mỗi lần thiết lập hoặc thay đổi hồ sơ, Bên B xác nhận Phiếu Yêu cầu Thiết lập Hồ sơ (Phụ lục 02) và Thông tin Liên kết Âm nhạc và Nền tảng (Phụ lục 03) qua trang đăng ký của Bên A, Google Forms hoặc email nội bộ. Các Phụ lục là phần không thể tách rời của Hợp đồng.</p>
+<p>1.3. Số hợp đồng là mã để Bên B đăng nhập và quản lý yêu cầu trên trang đăng ký của Bên A. Bên B có trách nhiệm bảo mật mã này.</p>
+<h2>ĐIỀU 2: GÓI DỊCH VỤ, GIÁ VÀ THANH TOÁN</h2>
+<p>2.1. <strong>Gói dịch vụ.</strong> Bên B chọn một trong các gói dưới đây; phạm vi tính năng chi tiết của từng gói nêu tại Phụ lục 01.</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 23%" />
+<col style="width: 31%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lựa chọn</th>
+<th>Gói dịch vụ</th>
+<th>Định hướng</th>
+<th>Giá niêm yết</th>
+</tr>
+<tr class="odd">
+<th><span class="cbg" data-g="k_basic">☐</span></th>
+<th>Artist Basic</th>
+<th>Cá nhân hóa cơ bản</th>
+<th>49.000 VNĐ/tháng</th>
+</tr>
+<tr class="header">
+<th><span class="cbg" data-g="k_plus">☐</span></th>
+<th>Artist Plus</th>
+<th>Cá nhân hóa nâng cao</th>
+<th>99.000 VNĐ/tháng</th>
+</tr>
+<tr class="odd">
+<th><span class="cbg" data-g="k_sig">☐</span></th>
+<th>Artist Signature</th>
+<th>Thiết kế riêng</th>
+<th>199.000 VNĐ/tháng</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>2.2. <strong>Giá áp dụng.</strong> Số tiền Bên B thanh toán là giá niêm yết nêu trên hoặc giá ưu đãi, tùy thuộc vào việc tại thời điểm đăng ký Bên A có đang áp dụng chương trình khuyến mãi hay không. Nội dung, điều kiện và thời hạn của chương trình khuyến mãi (nếu có) do Bên A công bố trên trang đăng ký; thời hạn đăng ký và số tiền thanh toán được xác nhận tại Phụ lục 02 trước khi Bên B thanh toán.</p>
+<p>2.3. <strong>Thanh toán.</strong> Bên B thanh toán trước bằng chuyển khoản vào tài khoản của Bên A, nội dung chuyển khoản ghi số hợp đồng. Giá dịch vụ <span class="f" data-f="vat" data-ph="[đã / chưa]">[đã / chưa]</span> bao gồm thuế giá trị gia tăng (nếu có). Bên A thiết lập hồ sơ sau khi nhận đủ thanh toán; thời hạn sử dụng tính từ ngày hồ sơ được kích hoạt.</p>
+<p>2.4. <strong>Hoàn phí.</strong> Phí đã thanh toán không được hoàn lại, trừ trường hợp Bên A không thể cung cấp dịch vụ do lỗi của Bên A; khi đó Bên A hoàn lại phần phí tương ứng với thời gian chưa sử dụng.</p>
+<p>2.5. <strong>Nâng cấp, đổi gói.</strong> Thực hiện qua Phụ lục 02; khoản chênh lệch (nếu có) do Hai Bên xác nhận bằng văn bản hoặc email trước khi thực hiện.</p>
+<h2>ĐIỀU 3: THIẾT LẬP VÀ BÀN GIAO TRANG HỒ SƠ</h2>
+<p>3.1. <strong>Tiến độ thực hiện.</strong></p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 52%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bước</th>
+<th>Nội dung</th>
+<th>Thời hạn</th>
+</tr>
+<tr class="odd">
+<th>1</th>
+<th>Bên B hoàn tất Phụ lục 02, Phụ lục 03, cung cấp tư liệu (ảnh đại diện, ảnh bìa, ảnh nền, nội dung Biography...) và thanh toán</th>
+<th>–</th>
+</tr>
+<tr class="header">
+<th>2</th>
+<th>Bên A thiết lập trang hồ sơ và gửi bản xem trước qua Email/Zalo</th>
+<th>05 ngày làm việc kể từ khi nhận đủ thanh toán và tư liệu</th>
+</tr>
+<tr class="odd">
+<th>3</th>
+<th>Bên B xác nhận hoặc yêu cầu chỉnh sửa</th>
+<th>03 ngày làm việc kể từ khi nhận bản xem trước</th>
+</tr>
+<tr class="header">
+<th>4</th>
+<th>Bên A chỉnh sửa (nếu có) và kích hoạt trang hồ sơ</th>
+<th>Theo Mục 3.2</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>3.2. <strong>Chỉnh sửa.</strong> Số lần chỉnh sửa miễn phí: Artist Basic 01 lần; Artist Plus 02 lần; Artist Signature theo thỏa thuận. Quá thời hạn phản hồi, bản xem trước được xem là đã chấp thuận và Bên A tiến hành kích hoạt.</p>
+<p>3.3. <strong>Chậm tiến độ.</strong> Nếu Bên B chậm cung cấp tư liệu hoặc phản hồi, thời hạn thực hiện của Bên A được lùi tương ứng.</p>
+<p>3.4. <strong>Gói Artist Signature.</strong> Concept, bố cục, tiến độ, chi phí phát sinh (nếu có) và tên miền riêng được Hai Bên thống nhất bằng văn bản hoặc email trước khi triển khai.</p>
+<p>3.5. <strong>Điều chỉnh kỹ thuật.</strong> Bên A có quyền điều chỉnh kỹ thuật để phù hợp với hệ thống DaraNox, với điều kiện không làm giảm tính năng của gói Bên B đã chọn.</p>
+<h2>ĐIỀU 4: CAM KẾT CỦA BÊN B</h2>
+<p>Bên B cam kết và chịu trách nhiệm pháp lý về các nội dung sau:</p>
+<p>4.1. <strong>Thông tin đăng ký.</strong> Chính xác, đầy đủ và được cập nhật khi có thay đổi. Trường hợp đăng ký với tư cách Đại diện nghệ sĩ, Quản lý hoặc Label, Bên B đã được nghệ sĩ ủy quyền hợp pháp; người ký Hợp đồng chịu trách nhiệm pháp lý đối với toàn bộ nội dung trên trang hồ sơ, kể cả sản phẩm có nhiều người tham gia.</p>
+<p>4.2. <strong>Quyền sở hữu nội dung.</strong> Bên B sở hữu hợp pháp hoặc được cấp phép hợp lệ đối với toàn bộ ảnh, video, âm thanh, văn bản, logo, hình nền, phông chữ cung cấp cho Bên A. Bên B KHÔNG sử dụng sample, loop, beat, hình ảnh, phông chữ tải lậu hoặc chưa có hợp đồng mua bán/cấp phép thương mại hợp lệ.</p>
+<p>4.3. <strong>Tính chính chủ.</strong> Sản phẩm âm nhạc, tài khoản và đường dẫn nền tảng hiển thị là của Bên B hoặc của nghệ sĩ được đại diện; Bên B không mạo danh nghệ sĩ hay thương hiệu khác.</p>
+<p>4.4. <strong>Nội dung hợp pháp.</strong> Không vi phạm pháp luật Việt Nam và thuần phong mỹ tục, không xâm phạm quyền của bên thứ ba, không chứa đường dẫn độc hại hoặc có dấu hiệu lừa đảo.</p>
+<p>4.5. <strong>Chứng từ.</strong> Cung cấp tệp dự án, hợp đồng mua Beat, giấy ủy quyền, giấy phép hình ảnh/phông chữ... khi Bên A yêu cầu, để giải trình với nền tảng, đối tác hoặc cơ quan có thẩm quyền.</p>
+<p>4.6. <strong>Bảo mật tài khoản.</strong> Giữ bí mật mã hợp đồng, thông tin đăng nhập và chịu trách nhiệm đối với mọi thao tác thực hiện bằng thông tin đó.</p>
+<h2>ĐIỀU 5: QUYỀN VÀ NGHĨA VỤ CỦA BÊN A</h2>
+<p>5.1. <strong>Cung cấp dịch vụ.</strong> Cung cấp đúng gói đã chọn và duy trì trang hồ sơ hoạt động trong thời hạn đã thanh toán; thông báo trước nếu việc bảo trì, nâng cấp hệ thống ảnh hưởng đáng kể đến khả năng truy cập.</p>
+<p>5.2. <strong>Hỗ trợ.</strong> Hỗ trợ kỹ thuật qua email vietnamesesoundteam@gmail.com <span class="f" data-f="zalo" data-ph="[và Zalo/kênh liên hệ khác]">[và Zalo/kênh liên hệ khác]</span> trong giờ làm việc.</p>
+<p>5.3. <strong>Bảo mật.</strong> Bảo mật thông tin của Bên B theo Điều 7.</p>
+<p>5.4. <strong>Kiểm soát nội dung.</strong> Có quyền từ chối, chỉnh sửa, ẩn hoặc gỡ nội dung vi phạm hoặc có nguy cơ vi phạm các cam kết tại Điều 4.</p>
+<h2>ĐIỀU 6: XỬ LÝ VI PHẠM VÀ BỒI THƯỜNG THIỆT HẠI</h2>
+<p>Nhằm bảo vệ hệ thống DaraNox, Bên A và các nghệ sĩ khác trước rủi ro từ khiếu nại bản quyền và hệ thống kiểm duyệt của nền tảng, Hai Bên thống nhất:</p>
+<p>6.1. <strong>Quyền đơn phương xử lý.</strong> Khi nhận được khiếu nại của bên thứ ba, cảnh báo từ nền tảng hoặc cơ quan có thẩm quyền, hoặc phát hiện Bên B gian dối hay vi phạm Điều 4, Bên A có toàn quyền ngay lập tức ẩn hoặc gỡ bỏ nội dung liên quan, hoặc tạm ngưng toàn bộ trang hồ sơ mà không cần thông báo trước. Bên A thông báo cho Bên B ngay sau khi xử lý.</p>
+<p>6.2. <strong>Bồi thường.</strong> Bên B chịu 100% trách nhiệm đối với rủi ro do nội dung của mình gây ra. Số tiền bồi thường cho Bên A được xác định như sau:</p>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Khoản</th>
+<th>Nội dung</th>
+</tr>
+<tr class="odd">
+<th>Phạt vi phạm hợp đồng</th>
+<th><span class="f" data-f="penalty" data-ph="[...... VNĐ]">[...... VNĐ]</span> cho mỗi nội dung vi phạm</th>
+</tr>
+<tr class="header">
+<th>(+) Thiệt hại trực tiếp</th>
+<th>Chi phí xử lý khiếu nại, phí luật sư, chi phí gỡ bỏ và khôi phục hệ thống</th>
+</tr>
+<tr class="odd">
+<th>(+) Thiệt hại liên đới</th>
+<th>Khoản Bên A phải đền bù cho bên thứ ba hoặc các nghệ sĩ khác trong hệ thống bị ảnh hưởng (khóa tài khoản, tên miền, dịch vụ) do lỗi của Bên B</th>
+</tr>
+<tr class="header">
+<th>(−) Đối trừ</th>
+<th>Phí dịch vụ Bên B đã thanh toán nhưng chưa sử dụng được đối trừ vào khoản bồi thường</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>6.3. <strong>Mất liên lạc (Ghosting).</strong> Khi xảy ra sự cố dẫn đến tranh chấp, nếu Bên A đã gửi thông báo qua Email và Số điện thoại/Zalo Bên B đã đăng ký mà Bên B không phản hồi trong vòng 48 giờ, Bên A có toàn quyền:</p>
+<ul>
+<li><blockquote>
+<p>Tạm ngưng hoặc gỡ bỏ trang hồ sơ của Bên B;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Chấm dứt Hợp đồng và đối trừ phí chưa sử dụng để cấn trừ thiệt hại;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Ghi nhận vi phạm vào hồ sơ nội bộ và từ chối cung cấp dịch vụ cho Bên B trong tương lai.</p>
+</blockquote></li>
+</ul>
+<p>Trong vòng 07 ngày kể từ ngày gửi thông báo, nếu Bên B tiếp tục không liên lạc để phối hợp khắc phục hậu quả, Bên A có quyền khởi kiện tại Tòa án Nhân dân có thẩm quyền và/hoặc trình báo cơ quan chức năng nếu hành vi của Bên B có dấu hiệu vi phạm pháp luật. Chi phí pháp lý do Bên B chịu theo quy định của pháp luật.</p>
+<p>6.4. <strong>Thông báo hợp lệ.</strong> Thông báo gửi qua Email và Số điện thoại/Zalo ghi tại phần thông tin Bên B được xem là hợp lệ. Bên B có trách nhiệm cập nhật kịp thời khi thay đổi thông tin liên hệ.</p>
+<h2>ĐIỀU 7: BẢO MẬT, DỮ LIỆU CÁ NHÂN VÀ SỞ HỮU TRÍ TUỆ</h2>
+<p>7.1. <strong>Nội dung của Bên B.</strong> Quyền sở hữu thuộc Bên B. Bên B cấp cho Bên A quyền sử dụng không độc quyền, không thu phí, trong thời hạn Hợp đồng, để lưu trữ, hiển thị và điều chỉnh kích thước, định dạng nội dung trên trang hồ sơ của Bên B.</p>
+<p>7.2. <strong>Sản phẩm của Bên A.</strong> Template, mã nguồn, giao diện tiêu chuẩn và hệ thống DaraNox thuộc quyền sở hữu của Bên A; Bên B được sử dụng trong thời hạn hiệu lực của Hợp đồng. Phạm vi quyền đối với thiết kế riêng của gói Artist Signature do Hai Bên ghi nhận tại biên bản bàn giao hoặc văn bản thỏa thuận.</p>
+<p>7.3. <strong>Dữ liệu cá nhân.</strong> Bên A thu thập và xử lý thông tin cá nhân của Bên B (họ tên, nghệ danh, địa chỉ, số điện thoại, email) chỉ để ký kết, thực hiện Hợp đồng và giải trình với cơ quan pháp luật, theo Chính sách Quyền riêng tư của Bên A. Bên A không chia sẻ thông tin này cho bên thứ ba, trừ nhà cung cấp hạ tầng cần thiết để vận hành dịch vụ hoặc theo yêu cầu của cơ quan có thẩm quyền.</p>
+<h2>ĐIỀU 8: THỜI HẠN VÀ CHẤM DỨT HỢP ĐỒNG</h2>
+<p>8.1. <strong>Hiệu lực.</strong> Hợp đồng có hiệu lực từ ngày ký, không xác định thời hạn, cho đến khi một Bên yêu cầu chấm dứt theo Điều này. Thời hạn cung cấp dịch vụ của từng kỳ tính theo gói và thời hạn đăng ký Bên B đã chọn. Hết kỳ mà Bên B không gia hạn, Bên A có quyền tạm ngưng hiển thị trang hồ sơ và lưu giữ dữ liệu trong 30 ngày để Bên B gia hạn; quá thời hạn này, Bên A có quyền xóa dữ liệu.</p>
+<p>8.2. <strong>Bên B chấm dứt.</strong> Trong điều kiện bình thường (không có tranh chấp hoặc vi phạm), Bên B thông báo bằng văn bản hoặc email hợp lệ cho Bên A trước ít nhất 07 ngày. Hợp đồng chấm dứt khi Bên A hoàn tất việc gỡ trang hồ sơ và đối soát công nợ.</p>
+<p>8.3. <strong>Hạn chế chấm dứt.</strong> Bên B không được đơn phương chấm dứt Hợp đồng khi nội dung đang bị khiếu nại hoặc Bên A đang xử lý sự cố theo Điều 6. Hợp đồng tiếp tục duy trì làm cơ sở pháp lý để giải quyết dứt điểm sự cố.</p>
+<p>8.4. <strong>Bên A chấm dứt.</strong> Bên A có quyền chấm dứt Hợp đồng khi Bên B vi phạm Điều 4 hoặc Điều 6. Nếu Bên A chủ động ngừng cung cấp dịch vụ không do lỗi của Bên B, Bên A thông báo trước 30 ngày và hoàn lại phần phí chưa sử dụng.</p>
+<h2>ĐIỀU 9: ĐIỀU KHOẢN CHUNG</h2>
+<p>9.1. <strong>Luật áp dụng.</strong> Hợp đồng chịu sự điều chỉnh của pháp luật nước Cộng hoà xã hội chủ nghĩa Việt Nam.</p>
+<p>9.2. <strong>Giải quyết tranh chấp.</strong> Hai Bên ưu tiên thương lượng; nếu không thể thương lượng, vụ việc được đưa ra Tòa án Nhân dân có thẩm quyền tại TP. Hồ Chí Minh.</p>
+<p>9.3. <strong>Hình thức hợp đồng.</strong> Hợp đồng được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi Bên giữ 01 (một) bản. Hợp đồng và các Phụ lục cũng có thể được giao kết, xác nhận bằng phương thức điện tử (xác nhận trên trang đăng ký, email, chữ ký điện tử) và có giá trị tương đương bản giấy.</p>
+<p>9.4. <strong>Văn bản kèm theo.</strong> Phụ lục 01 – Chi tiết các gói dịch vụ; Phụ lục 02 – Phiếu Yêu cầu Thiết lập Hồ sơ; Phụ lục 03 – Âm nhạc và các nền tảng liên kết; Điều khoản đính kèm và Chính sách Quyền riêng tư của Vietnamese Sound Label.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ĐẠI DIỆN BÊN A (Ký, ghi rõ họ tên)</th>
+<th>ĐẠI DIỆN BÊN B (Ký, ghi rõ họ tên)</th>
+</tr>
+<tr class="odd">
+<th>Nguyễn Minh Huy</th>
+<th><span class="f" data-f="fullName"></span><br><em class="sgn"></em></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<h2 class="pb">PHỤ LỤC 01: CHI TIẾT CÁC GÓI DỊCH VỤ</h2>
+<h3>Artist Basic – Cá nhân hóa cơ bản</h3>
+<p><em>Phù hợp với nghệ sĩ muốn có một trang hồ sơ trực tuyến chuyên nghiệp, nhanh chóng và tiết kiệm.</em></p>
+<ul>
+<li><blockquote>
+<p>Trang hồ sơ tiêu chuẩn, bio mở rộng, liên kết âm nhạc và mạng xã hội, một số tùy chỉnh giao diện;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Sử dụng template có sẵn; chọn một trong các bảng màu định sẵn;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Ảnh đại diện và ảnh bìa theo kích thước, vị trí cố định;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Giới thiệu nghệ sĩ (Biography);</p>
+</blockquote></li>
+<li><blockquote>
+<p>Liên kết mạng xã hội và nền tảng âm nhạc;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Hiển thị một sản phẩm âm nhạc nổi bật;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Các mục nội dung theo cấu trúc mặc định;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Đường dẫn hồ sơ thuộc hệ thống DaraNox.</p>
+</blockquote></li>
+</ul>
+<h3>Artist Plus – Cá nhân hóa nâng cao</h3>
+<p><em>Phù hợp với nghệ sĩ muốn xây dựng hình ảnh cá nhân có định hướng và tạo dấu ấn riêng.</em></p>
+<ul>
+<li><blockquote>
+<p>Toàn bộ tính năng của Artist Basic;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Tùy chỉnh màu sắc riêng, không giới hạn trong bảng màu định sẵn;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Tải ảnh nền riêng hoặc lựa chọn hình nền theo chủ đề;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Tùy chỉnh vị trí, thứ tự và cách hiển thị các khối nội dung;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Lựa chọn phong cách trình bày hồ sơ;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Tùy chỉnh kiểu hiển thị ảnh đại diện, ảnh bìa;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Hiệu ứng chuyển động và tương tác nâng cao;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Phân chia nội dung thành các khu vực riêng: Biography, Discography, Achievements...;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Ưu tiên hiển thị và trình bày sản phẩm âm nhạc;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Hỗ trợ đường dẫn phụ mang tên nghệ sĩ (nếu hệ thống hỗ trợ).</p>
+</blockquote></li>
+</ul>
+<h3>Artist Signature – Thiết kế riêng</h3>
+<p><em>Phù hợp với nghệ sĩ đã có định hướng thương hiệu và muốn sở hữu một trang hồ sơ mang bản sắc riêng.</em></p>
+<ul>
+<li><blockquote>
+<p>Toàn bộ tính năng của Artist Plus;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Thiết kế giao diện riêng theo yêu cầu;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Xây dựng concept hình ảnh và nhận diện trực quan;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Bố cục độc quyền, không giới hạn trong các template tiêu chuẩn;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Thiết kế các hiệu ứng và tương tác riêng;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Trang nội dung mở rộng theo nhu cầu;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Hỗ trợ tên miền riêng theo điều kiện triển khai;</p>
+</blockquote></li>
+<li><blockquote>
+<p>Tư vấn và định hướng trình bày hình ảnh nghệ sĩ.</p>
+</blockquote></li>
+</ul>
+<h2 class="pb">PHỤ LỤC 02: PHIẾU YÊU CẦU THIẾT LẬP HỒ SƠ</h2>
+<h3>Thông tin đăng ký dịch vụ</h3>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nội dung</th>
+<th>Lựa chọn</th>
+</tr>
+<tr class="odd">
+<th>Gói dịch vụ</th>
+<th><span class="cbg" data-g="pkg">☐ Artist Basic ☐ Artist Plus ☐ Artist Signature</span></th>
+</tr>
+<tr class="header">
+<th>Thời hạn đăng ký</th>
+<th><span class="f" data-f="months" data-ph="[...]">[...]</span> tháng</th>
+</tr>
+<tr class="odd">
+<th>Chương trình khuyến mãi áp dụng</th>
+<th><span class="cbg" data-g="promo">☐ Có: <span class="f" data-f="promoName" data-ph="[Tên chương trình]">[Tên chương trình]</span> ☐ Không</span></th>
+</tr>
+<tr class="header">
+<th>Số tiền thanh toán</th>
+<th><span class="f" data-f="amount" data-ph="[...]">[...]</span> VNĐ</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<div data-sec="basic"><h3>A. Artist Basic – Yêu cầu thiết lập hồ sơ</h3>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 39%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>STT</th>
+<th>Nội dung yêu cầu</th>
+<th>Lựa chọn</th>
+</tr>
+<tr class="odd">
+<th>1</th>
+<th>Phong cách giao diện</th>
+<th><span class="cbg" data-g="b_style">☐ Minimal – Tối giản ☐ Dark – Tông tối ☐ Vintage – Cổ điển ☐ Modern – Hiện đại ☐ Chưa có lựa chọn cụ thể</span></th>
+</tr>
+<tr class="header">
+<th>2</th>
+<th>Bảng màu</th>
+<th><span class="cbg" data-g="b_palette">☐ Đen – Trắng ☐ Đỏ – Đen ☐ Xanh dương ☐ Tím ☐ Hồng ☐ Nâu – Be ☐ Theo gợi ý của DaraNox</span></th>
+</tr>
+<tr class="odd">
+<th>3</th>
+<th>Hình thức hiển thị ảnh bìa</th>
+<th><span class="cbg" data-g="b_cover">☐ Sử dụng ảnh tôi cung cấp ☐ Sử dụng hình nền có sẵn của hệ thống</span></th>
+</tr>
+<tr class="header">
+<th>4</th>
+<th>Nội dung đưa lên hồ sơ (chọn nhiều)</th>
+<th><span class="cbg" data-g="b_content">☐ Biography ☐ Social Media ☐ Music Platforms ☐ Latest Release ☐ Contact</span></th>
+</tr>
+<tr class="odd">
+<th>5</th>
+<th>Sản phẩm âm nhạc nổi bật</th>
+<th><span class="cbg" data-g="b_feat">☐ Single ☐ EP ☐ Album ☐ MV / Music Video ☐ Chưa có</span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div><div data-sec="plus"><h3>B. Artist Plus – Yêu cầu cá nhân hóa nâng cao</h3>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 39%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>STT</th>
+<th>Nội dung yêu cầu</th>
+<th>Lựa chọn</th>
+</tr>
+<tr class="odd">
+<th>1</th>
+<th>Định hướng hình ảnh tổng thể</th>
+<th><span class="cbg" data-g="p_style">☐ Minimalist ☐ Underground / Hip-hop ☐ Japanese / Retro ☐ Cyberpunk / Futuristic ☐ Luxury / Editorial ☐ Artistic / Experimental ☐ Phong cách riêng: <span class="f" data-f="plusStyleOther" data-ph="[...]">[...]</span></span></th>
+</tr>
+<tr class="header">
+<th>2</th>
+<th>Màu sắc chủ đạo</th>
+<th><span class="cbg" data-g="p_color">☐ Tự chọn mã màu HEX: <span class="f" data-f="hex" data-ph="[#......]">[#......]</span> ☐ Chọn từ bảng màu gợi ý ☐ Để Vietnamese Sound Label tư vấn</span></th>
+</tr>
+<tr class="odd">
+<th>3</th>
+<th>Hình nền riêng</th>
+<th><span class="cbg" data-g="p_bg">☐ Có, tôi sẽ cung cấp hình ảnh ☐ Không, hãy sử dụng hình nền có sẵn</span></th>
+</tr>
+<tr class="header">
+<th>4</th>
+<th>Cách bố trí nội dung</th>
+<th><span class="cbg" data-g="p_layout">☐ Giữ bố cục tiêu chuẩn ☐ Ưu tiên phần âm nhạc ☐ Ưu tiên phần hình ảnh và Biography ☐ Tùy chỉnh thứ tự từng khu vực</span></th>
+</tr>
+<tr class="odd">
+<th>5</th>
+<th>Khu vực bổ sung (chọn nhiều)</th>
+<th><span class="cbg" data-g="p_areas">☐ Discography – Danh sách phát hành ☐ Achievements – Thành tựu ☐ Upcoming Events – Sự kiện ☐ Gallery – Bộ sưu tập hình ảnh ☐ Merchandise – Sản phẩm ☐ About – Giới thiệu mở rộng</span></th>
+</tr>
+<tr class="header">
+<th>6</th>
+<th>Mức độ hiệu ứng giao diện</th>
+<th><span class="cbg" data-g="p_fx">☐ Không cần hiệu ứng bổ sung ☐ Hiệu ứng chuyển động nhẹ ☐ Hiệu ứng tương tác khi cuộn trang ☐ Hiệu ứng hình ảnh theo concept</span></th>
+</tr>
+<tr class="odd">
+<th>7</th>
+<th>Website hoặc hình ảnh tham khảo</th>
+<th><span class="cbg" data-g="p_ref">☐ Có, tôi sẽ cung cấp đường dẫn hoặc hình ảnh: <span class="f" data-f="ref" data-ph="[...]">[...]</span> ☐ Chưa có, cần Vietnamese Sound Label tư vấn</span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div><div data-sec="sig"><h3>C. Artist Signature – Thiết kế riêng</h3>
+<p>Bao gồm toàn bộ nội dung mục B và các thông tin bổ sung dưới đây (Hai Bên trao đổi chi tiết khi tư vấn):</p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 71%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>STT</th>
+<th>Nội dung yêu cầu</th>
+<th>Thông tin</th>
+</tr>
+<tr class="odd">
+<th>1</th>
+<th>Concept, định hướng thương hiệu và yêu cầu thiết kế riêng</th>
+<th><span class="f" data-f="sigConcept" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="header">
+<th>2</th>
+<th>Tên miền riêng mong muốn (nếu có)</th>
+<th><span class="f" data-f="sigDomain" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="odd">
+<th>3</th>
+<th>Tư liệu nhận diện sẵn có (logo, bảng màu, phông chữ)</th>
+<th><span class="f" data-f="sigAssets" data-ph="[...]">[...]</span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div><h2 class="pb">PHỤ LỤC 03: ÂM NHẠC VÀ CÁC NỀN TẢNG LIÊN KẾT</h2>
+<p><em>Áp dụng chung cho tất cả các gói dịch vụ.</em></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 49%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nền tảng</th>
+<th>Đường dẫn / Nội dung</th>
+</tr>
+<tr class="odd">
+<th>Spotify Artist Profile URL</th>
+<th><span class="f" data-f="spotify" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="header">
+<th>Apple Music Artist URL</th>
+<th><span class="f" data-f="apple" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="odd">
+<th>YouTube Channel URL</th>
+<th><span class="f" data-f="youtube" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="header">
+<th>SoundCloud URL</th>
+<th><span class="f" data-f="soundcloud" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="odd">
+<th>TikTok URL</th>
+<th><span class="f" data-f="tiktok" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="header">
+<th>Instagram URL</th>
+<th><span class="f" data-f="instagram" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="odd">
+<th>Facebook URL</th>
+<th><span class="f" data-f="facebook" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="header">
+<th>Website cá nhân</th>
+<th><span class="f" data-f="website" data-ph="[...]">[...]</span></th>
+</tr>
+<tr class="odd">
+<th>Các nền tảng khác</th>
+<th><span class="f" data-f="others" data-ph="[...]">[...]</span></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// Bên A điền các giá trị dưới đây; để trống thì hợp đồng giữ nguyên ô trống như mẫu.
+const API_BASE='';// dán địa chỉ Worker Cloudflare, ví dụ https://vsl-contracts.xxx.workers.dev (để trống = chỉ lưu trên thiết bị)
+const CODE_PREFIX='071226';
+const LOGO='data:image/jpeg;base64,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';
+const CFG={bankNo:'',bankName:'',bankOwner:'',vat:'',penalty:'',zalo:''};
+const $=s=>document.querySelector(s),ESC=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('vi-VN')+'đ',D={has:'new',mo:1,pkg:''},app=$('#app'),mod=$('#mod');let S=0;
+const PK={
+basic:{n:'Artist Basic',p:49000,t:'Cá nhân hóa cơ bản',s:'Trang hồ sơ chuyên nghiệp, nhanh và tiết kiệm.',f:['Template có sẵn, chọn một bảng màu định sẵn','Ảnh đại diện, ảnh bìa theo kích thước cố định','Biography, liên kết mạng xã hội và nền tảng âm nhạc','Một sản phẩm âm nhạc nổi bật','Đường dẫn thuộc hệ thống DaraNox']},
+plus:{n:'Artist Plus',p:99000,t:'Cá nhân hóa nâng cao',s:'Xây dựng hình ảnh có định hướng, tạo dấu ấn riêng.',f:['Toàn bộ tính năng của Basic','Màu sắc riêng, ảnh nền riêng hoặc theo chủ đề','Tùy chỉnh vị trí, thứ tự, cách hiển thị các khối','Hiệu ứng chuyển động và tương tác nâng cao','Khu vực riêng: Biography, Discography, Achievements…','Đường dẫn phụ mang tên nghệ sĩ (nếu hệ thống hỗ trợ)']},
+sig:{n:'Artist Signature',p:199000,t:'Thiết kế riêng',s:'Dành cho nghệ sĩ đã có định hướng thương hiệu.',f:['Toàn bộ tính năng của Plus','Giao diện, bố cục, hiệu ứng thiết kế riêng','Xây dựng concept hình ảnh và nhận diện trực quan','Trang nội dung mở rộng theo nhu cầu','Tên miền riêng theo điều kiện triển khai','Tư vấn và định hướng trình bày hình ảnh']}};
+const Q={basic:[
+['b_style','Bạn muốn sử dụng phong cách giao diện nào?',['Minimal – Tối giản','Dark – Tông tối','Vintage – Cổ điển','Modern – Hiện đại','Chưa có lựa chọn cụ thể']],
+['b_palette','Bạn muốn sử dụng bảng màu nào?',['Đen – Trắng','Đỏ – Đen','Xanh dương','Tím','Hồng','Nâu – Be','Theo gợi ý của DaraNox']],
+['b_cover','Bạn muốn hiển thị ảnh bìa theo hình thức nào?',['Sử dụng ảnh tôi cung cấp','Sử dụng hình nền có sẵn của hệ thống']],
+['b_content','Bạn muốn đưa nội dung nào lên trang hồ sơ?',['Biography','Social Media','Music Platforms','Latest Release','Contact'],1],
+['b_feat','Bạn muốn chọn sản phẩm âm nhạc nào làm nội dung nổi bật?',['Single','EP','Album','MV / Music Video','Chưa có']]],
+plus:[
+['p_style','Bạn muốn định hướng hình ảnh tổng thể theo phong cách nào?',['Minimalist','Underground / Hip-hop','Japanese / Retro','Cyberpunk / Futuristic','Luxury / Editorial','Artistic / Experimental','Phong cách riêng']],
+['p_color','Bạn muốn sử dụng màu sắc chủ đạo nào?',['Tự chọn mã màu HEX','Chọn từ bảng màu gợi ý','Để Vietnamese Sound Label tư vấn']],
+['p_bg','Bạn có muốn tải hình nền riêng không?',['Có, tôi sẽ cung cấp hình ảnh','Không, hãy sử dụng hình nền có sẵn']],
+['p_layout','Bạn muốn bố trí nội dung theo cách nào?',['Giữ bố cục tiêu chuẩn','Ưu tiên phần âm nhạc','Ưu tiên phần hình ảnh và Biography','Tùy chỉnh thứ tự từng khu vực']],
+['p_areas','Bạn muốn bổ sung những khu vực nào?',['Discography – Danh sách phát hành','Achievements – Thành tựu','Upcoming Events – Sự kiện','Gallery – Bộ sưu tập hình ảnh','Merchandise – Sản phẩm','About – Giới thiệu mở rộng'],1],
+['p_fx','Bạn muốn hiệu ứng giao diện ở mức độ nào?',['Không cần hiệu ứng bổ sung','Hiệu ứng chuyển động nhẹ','Hiệu ứng tương tác khi cuộn trang','Hiệu ứng hình ảnh theo concept']],
+['p_ref','Bạn có website hoặc hình ảnh tham khảo cho trang hồ sơ mong muốn không?',['Có, tôi sẽ cung cấp đường dẫn hoặc hình ảnh','Chưa có, cần Vietnamese Sound Label tư vấn']]]};
+const FILL={'Có':['siteUrl','Đường dẫn trang Artist Profile/website'],'Khác':['srcOther','Bạn biết đến qua đâu?'],'Trực thuộc đơn vị quản lý/label':['affilName','Tên đơn vị'],'Phong cách riêng':['plusStyleOther','Mô tả phong cách của bạn'],'Tự chọn mã màu HEX':['hex','#RRGGBB'],'Có, tôi sẽ cung cấp đường dẫn hoặc hình ảnh':['ref','Đường dẫn hoặc mô tả hình ảnh']};
+const LK=[['spotify','Spotify Artist Profile URL'],['apple','Apple Music Artist URL'],['youtube','YouTube Channel URL'],['soundcloud','SoundCloud URL'],['tiktok','TikTok URL'],['instagram','Instagram URL'],['facebook','Facebook URL'],['website','Website cá nhân'],['others','Các nền tảng khác']];
+const PKEYS=['fullName','artist','email','phone','addr','role','site','siteUrl','src','srcOther','affil','affilName',...LK.map(x=>x[0])];
+const MODS={t:['Điều khoản đính kèm (rút gọn)',`<ol><li><b>Dịch vụ.</b> Vietnamese Sound Label (Bên A) thiết lập, thiết kế và duy trì trang Artist Profile của bạn trên hệ thống DaraNox theo gói đã chọn.</li><li><b>Thanh toán.</b> Trả trước bằng chuyển khoản, ghi số hợp đồng. Phí không hoàn lại, trừ khi Bên A không thể cung cấp dịch vụ do lỗi của Bên A.</li><li><b>Nội dung.</b> Bạn sở hữu hoặc được cấp phép hợp lệ ảnh, nhạc, văn bản, phông chữ gửi cho Bên A; không dùng sample, beat, hình ảnh, phông chữ lậu; không mạo danh; không chứa đường dẫn độc hại.</li><li><b>Xử lý vi phạm.</b> Khi có khiếu nại bản quyền hoặc cảnh báo từ nền tảng, Bên A có quyền ẩn, gỡ nội dung hoặc tạm ngưng hồ sơ ngay. Bên vi phạm chịu bồi thường theo Điều 6 hợp đồng.</li><li><b>Liên lạc.</b> Thông báo gửi qua email và số điện thoại/Zalo đã đăng ký là hợp lệ. Nếu có sự cố mà không phản hồi trong 48 giờ, Bên A có quyền tạm ngưng hoặc gỡ trang.</li><li><b>Chấm dứt.</b> Báo trước ít nhất 07 ngày (không áp dụng khi nội dung đang bị khiếu nại). Hết hạn không gia hạn, dữ liệu được giữ 30 ngày.</li><li><b>Mã hợp đồng.</b> Dùng để đăng nhập; bạn tự bảo mật mã này.</li></ol><p class="mut">Bản rút gọn chỉ để tham khảo; nội dung đầy đủ nằm trong hợp đồng ở bước cuối.</p>`],
+p:['Chính sách quyền riêng tư (rút gọn)',`<ul><li><b>Thông tin thu thập:</b> họ tên, nghệ danh, địa chỉ, số điện thoại/Zalo, email và nội dung hồ sơ bạn cung cấp.</li><li><b>Mục đích:</b> ký kết và thực hiện hợp đồng, liên lạc, giải trình với cơ quan có thẩm quyền.</li><li><b>Chia sẻ:</b> không chia sẻ cho bên thứ ba, trừ nhà cung cấp hạ tầng cần thiết để vận hành dịch vụ hoặc theo yêu cầu của cơ quan có thẩm quyền.</li>${API_BASE?'<li><b>Lưu trữ:</b> thông tin đăng ký và đơn dịch vụ được lưu trên hệ thống của Vietnamese Sound Label (Cloudflare) để tự điền ở các lần sau; chỉ truy cập được khi có mã hợp đồng và email đã đăng ký.</li>':'<li><b>Ghi nhớ trên thiết bị:</b> thông tin đăng ký được lưu trong trình duyệt của bạn để tự điền ở các lần sau, chỉ dùng được trên đúng thiết bị này.</li>'}<li><b>Liên hệ:</b> vietnamesesoundteam@gmail.com</li></ul><button class="btn ghost" onclick="try{localStorage.removeItem(LS)}catch(e){};this.textContent='Đã xóa dữ liệu trên thiết bị này'">Xóa dữ liệu đã lưu trên thiết bị này</button><br><br>`]};
+// ---- lưu trữ (trình duyệt) ----
+const LS='vsl-artist-v1',rd=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}};
+const keep=()=>{if(API_BASE)return;const o=rd(),p=o[D.short]={};PKEYS.forEach(k=>p[k]=D[k]);try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+// ---- tiện ích giao diện ----
+const bad=k=>!String(D[k]||'').trim(),err=m=>{const e=$('#err');if(e){e.textContent=m;e.scrollIntoView({block:'center'})}return false};
+const amt=()=>(D.pkg=='basic'?28000:PK[D.pkg].p)*(+D.mo||1);
+const inp=(k,l,ph='',t='text')=>`<label class="fld">${l?`<span>${l}</span>`:''}<input data-k="${k}" type="${t}" value="${ESC(D[k])}" placeholder="${ESC(ph)}"></label>`;
+const ta=(k,l)=>`<label class="fld"><span>${l}</span><textarea rows="3" data-k="${k}">${ESC(D[k])}</textarea></label>`;
+const ch=(k,arr,multi)=>arr.map(o=>{const on=multi?(D[k]||[]).includes(o):D[k]===o,f=FILL[o];return`<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${k}" data-k="${k}" value="${ESC(o)}"${on?' checked':''}><span>${o}</span></label>`+(f?`<div class="sub" data-if="${k}|${ESC(o)}">${inp(f[0],'',f[1])}</div>`:'')}).join('');
+const grp=(k,t,arr,m)=>`<fieldset><legend>${t}</legend><div class="opts">${ch(k,arr,m)}</div></fieldset>`;
+const sync=()=>{document.querySelectorAll('[data-if]').forEach(e=>{const[k,v]=e.dataset.if.split('|');e.hidden=![].concat(D[k]||[]).includes(v)});if(S==2)sum();if(S==4){const k=LK[qi][0],l=qi==LK.length-1;$('#nb').textContent=bad(k)?(l?'Bỏ qua và xem hợp đồng':'Bỏ qua mục này'):(l?'Xem hợp đồng':'Tiếp theo')}};
+function sum(){const e=$('#sum');if(!D.pkg){e.textContent='';return}const m=+D.mo||1,a=amt();e.innerHTML=`<b>${PK[D.pkg].n} · ${m} tháng</b><br><span class="tot">${fmt(a)}</span>`+(D.pkg=='basic'?`<small>Tiết kiệm ${fmt(49000*m-a)} so với giá niêm yết ${fmt(49000*m)}</small>`:'<small>Giá niêm yết ('+fmt(PK[D.pkg].p)+' × '+m+' tháng)</small>')}
+app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.type=='checkbox'&&t.name==k){const a=D[k]=D[k]||[];t.checked?a.push(t.value):a.splice(a.indexOf(t.value),1)}else if(t.type=='checkbox')D[k]=t.checked;else if(t.type=='radio'){if(t.checked)D[k]=t.value}else D[k]=t.value;sync()});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){const[t,b]=MODS[m.dataset.m];$('#mt').textContent=t;$('#mb').innerHTML=b;mod.hidden=false}else if(e.target==mod)mod.hidden=true});
+const STEPS=['Đăng nhập','Thông tin','Gói dịch vụ','Hồ sơ','Nền tảng','Hợp đồng'];
+let qi=0;const go=(n,l)=>{S=n;qi=l?999:0;render()},qs=()=>D.pkg=='basic'?Q.basic:Q.plus,prog=(i,n,w)=>`<div class="pg"><span>${w} ${i+1}/${n}</span><i><b style="width:${(i+1)/n*100}%"></b></i></div>`;
+const PREVIEW=true; // đặt false để ẩn thanh chuyển trang xem thử trước khi mở cho khách
+function pv(n){n=Math.max(0,Math.min(5,n));if(n>1&&!D.code){D.short=CODE_PREFIX+'-1';D.code=D.short+'/HĐHT-VSL'}if(n>2&&!D.pkg)D.pkg='basic';go(n)}
+function pvu(){const e=$('#pv');e.hidden=!PREVIEW;e.innerHTML=`<button class="btn ghost" onclick="pv(S-1)"${S?'':' disabled'}>‹ Trang trước</button><span>Xem thử · ${S+1}/6 · ${STEPS[S]}</span><button class="btn" onclick="pv(S+1)"${S<5?'':' disabled'}>Trang sau ›</button>`}
+function render(){$('#st').innerHTML=STEPS.map((s,i)=>`<li class="${i==S?'on':i<S?'done':''}"${PREVIEW?` onclick="pv(${i})" style="cursor:pointer"`:''}><i>${i<S?'✓':i+1}</i><b>${s}</b></li>`).join('');
+$('#bn').innerHTML=D.code&&S>1?`<div class="bn">Mã hợp đồng của bạn: <b>${D.code}</b>. Hãy lưu lại để đăng nhập ở những lần sau.</div>`:'';
+app.innerHTML=V[S]();sync();if(S==5)build($('#doc'));pvu();scrollTo(0,0)}
+// ---- các bước ----
+const V=[
+()=>`<section class="hero"><img class="logo big" src="${LOGO}" alt="Vietnamese Sound Label"><h1>Xin chào, chào mừng bạn đến với <span class="gt">Vietnamese Sound Label</span>.</h1><p class="mut">Trước khi bắt đầu, xin hãy đăng nhập theo nội dung sau.</p></section>
+<fieldset><legend>Bạn đã có mã hợp đồng chưa?</legend><div class="opts col">${ch('has',['new'],0).replace('<span>new</span>','<span>Chưa có</span>')}${ch('has',['old'],0).replace('<span>old</span>','<span>Tôi đã có mã hợp đồng</span>')}<div class="sub" data-if="has|old">${inp('loginCode','Nhập số seri mã hợp đồng của bạn','VD: 071226-1')}${API_BASE?inp('loginEmail','Email đã dùng khi đăng ký (để xác nhận)','','email'):''}</div></div></fieldset>
+<div id="err"></div><button class="btn" onclick="login(this)">Tiếp tục</button>`,
+()=>`<h2>Đăng ký thông tin nghệ sĩ</h2><p class="mut">Khai báo một lần, tự động áp dụng cho những lần sau.</p>
+${inp('fullName','Họ và tên của bạn')}${inp('artist','Nghệ danh (Artist Name)')}${inp('email','Email liên hệ','','email')}${inp('phone','Số điện thoại/Zalo','','tel')}${inp('addr','Địa chỉ thường trú')}
+${grp('role','Bạn đang đăng ký với tư cách nào?',['Nghệ sĩ cá nhân','Đại diện nghệ sĩ','Quản lý','Label'])}
+${grp('site','Bạn đã có trang Artist Profile hoặc website riêng chưa?',['Có','Chưa'])}
+${grp('src','Bạn biết đến Artist Profile thông qua đâu?',['Facebook','TikTok','Bạn bè','Khác'])}
+${grp('affil','Bạn đang hoạt động độc lập hay trực thuộc một đơn vị quản lý/label nào?',['Độc lập','Trực thuộc đơn vị quản lý/label'])}
+<label class="opt chk"><input type="checkbox" data-k="terms"${D.terms?' checked':''}><span>Tôi đồng ý với <button class="lnk" data-m="t">điều khoản đính kèm</button> và <button class="lnk" data-m="p">chính sách quyền riêng tư</button>.</span></label>
+<div id="err"></div><div class="nav"><button class="btn ghost" onclick="go(0)">Quay lại</button><button class="btn" onclick="reg(this)">Tạo mã hợp đồng</button></div>`,
+()=>`<h2>Chọn gói dịch vụ</h2><div class="promo"><b>✦ Tháng đầu chỉ 28.000đ – bước chân đầu tiên lên sân khấu số của bạn</b><span>Mở khóa Artist Basic với ưu đãi mở màn. Chọn gói 3, 6 hoặc 12 tháng để giữ trọn 28.000đ mỗi tháng: đi càng xa, bạn càng tiết kiệm.</span></div>
+<div class="pk">${Object.entries(PK).map(([k,p])=>`<label class="card"><input type="radio" name="pkg" data-k="pkg" value="${k}"${D.pkg==k?' checked':''}><h3>${p.n}</h3><em>${p.t}</em><div class="pr">${k=='basic'?`<s>${fmt(49000)}</s><b>28.000đ</b>`:`<b>${fmt(p.p)}</b>`}<small>/tháng</small></div><p>${p.s}</p><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></label>`).join('')}</div>
+<fieldset><legend>Thời hạn đăng ký</legend><div class="opts">${[1,3,6,12].map(m=>`<label class="opt"><input type="radio" name="mo" data-k="mo" value="${m}"${+D.mo==m?' checked':''}><span>${m} tháng</span></label>`).join('')}</div></fieldset>
+<div id="sum"></div><div id="err"></div><div class="nav"><button class="btn ghost" onclick="go(${D.code?0:1})">Quay lại</button><button class="btn" onclick="pk()">Tiếp tục</button></div>`,
+()=>{const P=PK[D.pkg],q=qs(),n=q.length+(D.pkg=='sig'?1:0),i=qi=Math.min(qi,n-1);
+return`<h2>${P.n} – ${D.pkg=='basic'?'Thiết lập hồ sơ':D.pkg=='plus'?'Cá nhân hóa nâng cao':'Thiết kế riêng'}</h2>${prog(i,n,'Câu')}
+<div class="qa">${i<q.length?grp(q[i][0],q[i][1],q[i][2],q[i][3]):`<fieldset><legend>Thông tin thiết kế riêng</legend><p class="mut">Hai bên sẽ trao đổi chi tiết hơn khi tư vấn.</p>${ta('sigConcept','Concept, định hướng thương hiệu và yêu cầu thiết kế riêng')}${inp('sigDomain','Tên miền riêng mong muốn (nếu có)')}${ta('sigAssets','Tư liệu nhận diện sẵn có (logo, bảng màu, phông chữ)')}</fieldset>`}</div>
+<div id="err"></div><div class="nav"><button class="btn ghost" onclick="bk()">Quay lại</button><button class="btn" onclick="nx()">${i==n-1?'Tiếp tục':'Câu tiếp theo'}</button></div>`},
+()=>{const i=qi=Math.min(qi,LK.length-1),[k,l]=LK[i];return`<h2>Âm nhạc và các nền tảng liên kết</h2>${prog(i,LK.length,'Mục')}
+<div class="qa"><p class="mut">Không bắt buộc: chỉ dán nền tảng bạn có, mục nào chưa có cứ bỏ qua nhé.</p>${k=='others'?ta(k,l):inp(k,l,'https://','url')}</div>
+<div id="err"></div><div class="nav"><button class="btn ghost" onclick="bk()">Quay lại</button><button class="btn" id="nb" onclick="nx()">Tiếp theo</button></div><p style="text-align:center;margin:16px 0 0"><button class="lnk" onclick="lnk()">Bỏ qua các mục còn lại và xem hợp đồng</button></p>`},
+()=>`<h2>Hợp đồng của bạn</h2><div class="box nop"><p><b>Số hợp đồng:</b> ${D.code}</p><p><b>Gói:</b> ${PK[D.pkg].n} · ${+D.mo} tháng · <b>${fmt(amt())}</b></p><p><b>Thanh toán:</b> chuyển khoản trước, nội dung ghi <b>${D.code}</b>${CFG.bankNo?` · ${ESC(CFG.bankNo)} – ${ESC(CFG.bankName)} – ${ESC(CFG.bankOwner)}`:''}</p></div>
+<div class="docwrap"><div class="doc" id="doc"></div></div>
+<div class="box nop"><label class="opt chk"><input type="checkbox" data-k="agree"${D.agree?' checked':''}><span>Tôi đã đọc và đồng ý với hợp đồng, điều khoản đính kèm và chính sách quyền riêng tư.</span></label>${inp('signName','Gõ đúng họ tên của bạn để ký xác nhận',D.fullName)}<div id="err"></div><div class="nav"><button class="btn ghost" onclick="go(4,1)">Quay lại</button><button class="btn" id="dl" onclick="pdf()">Tải hợp đồng PDF</button></div><p class="mut" id="ok"></p></div>`];
+// ---- xử lý chuyển bước ----
+const norm=s=>String(s||'').toUpperCase().replace(/\/.*$/,'').replace(/\s/g,''),nz=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(e){err(e.message||String(e))}finally{b.disabled=false}};
+const api=async(p,b)=>{const r=await fetch(API_BASE+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Không kết nối được máy chủ, vui lòng thử lại.');return j};
+const pickD=ks=>Object.fromEntries(ks.map(k=>[k,D[k]]).filter(([,v])=>v!==undefined&&v!==''));
+function login(b){if(D.has!='old')return go(1);const c=norm(D.loginCode);if(!c)return err('Hãy nhập số seri mã hợp đồng.');
+if(API_BASE){if(bad('loginEmail'))return err('Hãy nhập email đã đăng ký để xác nhận.');return busy(b,async()=>{const j=await api('/api/login',{code:c,email:D.loginEmail.trim()});Object.assign(D,j.profile,j.links,{short:c,code:c+'/HĐHT-VSL'});go(2)})}
+const p=rd()[c];if(!p)return err('Không tìm thấy mã này trên thiết bị hoặc trình duyệt này. Thông tin nghệ sĩ được ghi nhớ theo từng thiết bị; hãy dùng đúng thiết bị đã đăng ký hoặc chọn «Chưa có».');Object.assign(D,p,{short:c,code:c+'/HĐHT-VSL'});go(2)}
+function reg(b){if(['fullName','artist','email','phone','addr'].some(bad)||!D.role||!D.site||!D.src||!D.affil)return err('Vui lòng điền đủ các mục còn trống.');if(!/^\S+@\S+\.\S+$/.test(D.email))return err('Email chưa đúng định dạng.');
+if(D.site=='Có'&&bad('siteUrl')||D.src=='Khác'&&bad('srcOther')||D.affil.startsWith('Trực')&&bad('affilName'))return err('Vui lòng điền thông tin ở mục bạn vừa chọn.');if(!D.terms)return err('Bạn cần đồng ý với điều khoản đính kèm và chính sách quyền riêng tư.');
+if(D.code)return go(2);
+return busy(b,async()=>{if(API_BASE){D.reqId=D.reqId||crypto.randomUUID();D.short=(await api('/api/register',{requestId:D.reqId,terms:true,profile:pickD(PKEYS.slice(0,12))})).code}
+else{const o=rd(),n=(o._seq||0)+1;o._seq=n;try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}D.short=CODE_PREFIX+'-'+n}
+D.code=D.short+'/HĐHT-VSL';keep();go(2)})}
+function pk(){if(!D.pkg)return err('Hãy chọn một gói dịch vụ.');D.mo=+D.mo||1;go(3)}
+function bk(){if(qi>0){qi--;render()}else go(S-1,1)}
+function nx(){if(S==3){const q=qs(),n=q.length+(D.pkg=='sig'?1:0);if(qi<q.length){const v=[].concat(D[q[qi][0]]||[]);if(!v.length)return err('Hãy chọn một đáp án cho câu này.');const o=v.find(x=>FILL[x]);if(o&&bad(FILL[o][0]))return err('Vui lòng điền thông tin ở mục «'+o+'».')}else if(bad('sigConcept'))return err('Vui lòng mô tả concept và yêu cầu thiết kế riêng.');qi<n-1?(qi++,render()):go(4)}
+else{const k=LK[qi][0];if(k!='others'&&D[k]&&!/^https?:\/\//i.test(D[k].trim()))return err('Đường dẫn cần bắt đầu bằng https://');qi<LK.length-1?(qi++,render()):lnk()}}
+function lnk(){for(const[k,l]of LK)if(k!='others'&&D[k]&&!/^https?:\/\//i.test(D[k].trim()))return err(l+' cần bắt đầu bằng https://');keep();go(5)}
+// ---- dựng hợp đồng từ mẫu ----
+const AL={'Đã có':'Có','Chưa có':'Chưa'},KEEP=['bankNo','bankName','bankOwner','vat','penalty'];
+function build(root){root.replaceChildren($('#ct').content.cloneNode(true));const n=new Date(),p=x=>String(x).padStart(2,'0');
+const SEL={...D,pkg:PK[D.pkg].n,promo:D.pkg=='basic'?'Có':'Không'},val={...D,...CFG,no:D.code,d:p(n.getDate()),m:p(n.getMonth()+1),y:n.getFullYear(),months:+D.mo,amount:amt().toLocaleString('vi-VN'),promoName:D.pkg=='basic'?'Ưu đãi Artist Basic 28.000đ/tháng':''};
+root.querySelectorAll('.cbg').forEach(g=>{const k=g.dataset.g;if(k.startsWith('k_')){g.textContent=D.pkg==k.slice(2)?'☒':'☐';return}const sel=[].concat(SEL[k]||[]);
+g.innerHTML=g.innerHTML.split('☐').map((s,i)=>{if(!i)return s;const t=document.createElement('div');t.innerHTML=s;let l=t.textContent.split(':')[0].trim();l=AL[l]||l;return(sel.includes(l)?'☒':'☐')+s}).join('')});
+root.querySelectorAll('.f').forEach(e=>{const k=e.dataset.f,v=val[k];e.textContent=v||(KEEP.includes(k)?e.dataset.ph:k=='zalo'?'':'………')});
+root.querySelectorAll('[data-sec]').forEach(s=>s.hidden=!{basic:['basic'],plus:['plus'],sig:['plus','sig']}[D.pkg].includes(s.dataset.sec))}
+// ---- xuất PDF ----
+async function pdf(){if(!D.agree||nz(D.signName)!=nz(D.fullName))return err('Hãy tích xác nhận và gõ đúng họ tên đã đăng ký để ký.');
+const b=$('#dl'),ok=$('#ok');b.disabled=true;b.textContent='Đang tạo PDF…';let c;
+try{if(API_BASE&&!D.saved){ok.textContent='Đang lưu đơn lên hệ thống…';await api('/api/orders',{code:D.short,email:D.email,service:'artist-profile',package:D.pkg,months:+D.mo,signName:D.signName,answers:pickD([...Q.basic,...Q.plus].map(q=>q[0]).concat(['plusStyleOther','hex','ref','sigConcept','sigDomain','sigAssets'])),links:pickD(LK.map(x=>x[0]))});D.saved=1;ok.textContent=''}scrollTo(0,0);c=$('#doc').cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:0;top:0;width:680px;z-index:-1';c.querySelectorAll('.sgn').forEach(e=>e.textContent='Đã xác nhận điện tử ngày '+new Date().toLocaleDateString('vi-VN'));document.body.append(c);await document.fonts.ready;
+const cv=await html2canvas(c,{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0}),o=c.getBoundingClientRect().top,tot=c.scrollHeight,H=1009,R=e=>{const r=e.getBoundingClientRect();return[r.top-o,r.bottom-o]};
+const T=[...c.querySelectorAll('p,tr,li')].filter(e=>e.offsetParent&&(e.tagName!='P'||!e.closest('td,th,li'))).map(R),PB=[...c.querySelectorAll('.pb')].filter(e=>e.offsetParent).map(e=>R(e)[0]);
+const br=[0];let s=0;while(s<tot){const lim=s+H;if(lim>=tot){br.push(tot);break}const pb=PB.find(t=>t>s+5&&t<=lim);let e=pb||Math.max(0,...T.map(t=>t[1]).filter(t=>t<=lim&&t>s+60));if(!e)e=lim;br.push(e);s=e}
+const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),N=br.length-1;
+for(let i=0;i<N;i++){const a=br[i],z=br[i+1],pc=document.createElement('canvas');pc.width=cv.width;pc.height=(z-a)*2;pc.getContext('2d').drawImage(cv,0,a*2,cv.width,(z-a)*2,0,0,cv.width,(z-a)*2);if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',15,15,180,(z-a)*180/680);pdf.setFont('times','normal');pdf.setFontSize(9);pdf.text('Trang '+(i+1)+'/'+N,105,290,{align:'center'})}
+const dl=await (window.claude?claude.use('downloads'):null);
+if(!dl)ok.textContent='Trình duyệt này chưa hỗ trợ lưu tệp trực tiếp. Hãy mở trang trong claude.ai và dùng Export → PDF.';
+else{await dl.save({filename:'Hop-dong-VSL-'+D.short+'.pdf',data:pdf.output('blob')});ok.textContent='Đã tạo hợp đồng PDF. Gửi tệp này cùng tư liệu (ảnh, Biography…) và chứng từ thanh toán tới vietnamesesoundteam@gmail.com để Vietnamese Sound Label thiết lập hồ sơ.'}
+}catch(x){if(x&&x.code=='declined')ok.textContent='Bạn đã huỷ việc lưu tệp. Bấm lại để tải.';else err('Không tạo được PDF: '+(x&&x.message||x))}
+finally{c&&c.remove();b.disabled=false;b.textContent='Tải hợp đồng PDF'}}
+// ---- nền âm nhạc + nhạc ambient (tổng hợp bằng Web Audio, không cần tệp âm thanh) ----
+$('#lg').src=LOGO;$('#bg').innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+['pk','sk'].map(c=>`<linearGradient id="g${c}" x2="0" y2="1"><stop offset="0" style="stop-color:var(--${c});stop-opacity:.42"/><stop offset="1" style="stop-color:var(--${c});stop-opacity:0"/></linearGradient>`).join('')+'</defs></svg>'+[[.2,60,2,0,'pk',70,0,9],[.4,80,3,1.7,'sk',55,1,11],[.6,70,2,3.1,'pk',90,0,13],[.8,90,3,4.4,'sk',65,1,10]].map(([y,a,k,p,c,s,r,b])=>{let d='M0,1000';for(let x=0;x<=2880;x+=30)d+=` L${x},${(y*1000+a*Math.sin(6.2832*k*x/1440+p)).toFixed(1)}`;return`<svg class="waves" viewBox="0 0 2880 1000" preserveAspectRatio="none" aria-hidden="true" style="--s:${s}s;--b:${b}s;--r:${r?'reverse':'normal'}"><path d="${d} L2880,1000Z" style="fill:url(#g${c})"/><path class="ln" d="${d.replace('M0,1000 L','M')}" style="stroke:var(--${c})"/></svg>`}).join('');
+let AC,mg,on=false;
+function amb(){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;
+const L=AC.sampleRate*3,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
+const cv=AC.createConvolver(),wet=AC.createGain();cv.buffer=ir;wet.gain.value=.6;lp.connect(mg);lp.connect(cv);cv.connect(wet);wet.connect(mg);mg.connect(AC.destination);
+[110,164.81,220,261.63,329.63,392].forEach((f,i)=>[-5,5].forEach(dt=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type=i%2?'triangle':'sine';o.frequency.value=f;o.detune.value=dt;g.gain.value=.03;l.frequency.value=.04+Math.random()*.08;lg.gain.value=.02;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start()}));
+setInterval(()=>{if(!on)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=[329.63,440,523.25,659.25,783.99,880][Math.random()*6|0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+5);o.connect(g);g.connect(lp);o.start(t);o.stop(t+5.2)},4200)}
+function mus(v){if(!AC){if(!(window.AudioContext||window.webkitAudioContext))return;amb()}on=typeof v=='boolean'?v:!on;const t=AC.currentTime;mg.gain.cancelScheduledValues(t);mg.gain.setValueAtTime(mg.gain.value,t);
+if(on){AC.resume();mg.gain.linearRampToValueAtTime(.5,t+3)}else{mg.gain.linearRampToValueAtTime(0,t+1);setTimeout(()=>{if(!on)AC.suspend()},1100)}
+document.body.classList.toggle('music',on);const b=$('#mu');b.setAttribute('aria-pressed',on);b.title=on?'Tắt nhạc nền':'Bật nhạc nền';try{localStorage.setItem('vsl-music',on?'on':'off')}catch(e){}}
+const first=e=>{removeEventListener('click',first);removeEventListener('keydown',first);let p;try{p=localStorage.getItem('vsl-music')}catch(x){}if(p!='off'&&!AC&&!(e.target.closest&&e.target.closest('#mu')))mus(true)};addEventListener('click',first);addEventListener('keydown',first);
+render();
+</script></body></html>
