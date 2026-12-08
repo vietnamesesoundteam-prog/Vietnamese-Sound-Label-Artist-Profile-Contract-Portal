@@ -1,5 +1,6 @@
 export type PackageKey = 'basic' | 'plus' | 'sig';
 export type ServiceKey = 'artist-profile' | 'distribution' | 'mixing';
+export type RegistrationOptionKey = 'artist-profile' | 'membership';
 
 export interface PublicConfig {
   codePrefix: string;
@@ -51,6 +52,7 @@ export interface PortalFormState {
   srcOther: string;
   affil: string;
   affilName: string;
+  selectedServices: RegistrationOptionKey[];
   terms: boolean;
   pkg: PackageKey | '';
   mo: number;
@@ -105,6 +107,7 @@ export const INITIAL_FORM_STATE: PortalFormState = {
   srcOther: '',
   affil: '',
   affilName: '',
+  selectedServices: ['artist-profile'],
   terms: false,
   pkg: '',
   mo: 1,
@@ -354,6 +357,19 @@ export const PLATFORM_LINKS: PlatformLinkDef[] = [
   { key: 'others', label: 'Các nền tảng khác' },
 ];
 
+export const REGISTRATION_SERVICE_OPTIONS: Array<{
+  id: RegistrationOptionKey;
+  label: string;
+  note?: string;
+}> = [
+  { id: 'artist-profile', label: 'Artist Profile' },
+  {
+    id: 'membership',
+    label: 'Đăng ký thành viên Vietnamese Sound Label',
+    note: 'Ký kết hợp đồng với Vietnamese Sound Label, nhận các ưu đãi khi sử dụng Artist Profile, phát hành nhạc số, sản xuất âm nhạc trực tuyến,...',
+  },
+];
+
 export const ADDITIONAL_SERVICES: Array<{
   service: Exclude<ServiceKey, 'artist-profile'>;
   title: string;
@@ -427,7 +443,25 @@ export const PROFILE_KEYS = [
   'srcOther',
   'affil',
   'affilName',
+  'services',
 ] as const;
+
+export function parseServicesList(raw?: string): RegistrationOptionKey[] {
+  const tokens = String(raw || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const result: RegistrationOptionKey[] = [];
+  if (tokens.includes('artist-profile')) result.push('artist-profile');
+  if (
+    tokens.includes('membership') ||
+    tokens.includes('distribution') ||
+    tokens.includes('mixing')
+  ) {
+    result.push('membership');
+  }
+  return result.length > 0 ? result : ['artist-profile'];
+}
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   pending_payment: 'Chờ thanh toán',

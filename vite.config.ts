@@ -10,6 +10,27 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'inject-social-site-url',
+        transformIndexHtml(html) {
+          const rawUrl = (process.env.SITE_URL || process.env.APP_URL || '').trim();
+          const siteUrl = rawUrl && rawUrl !== 'MY_APP_URL' ? rawUrl.replace(/\/+$/, '') : '';
+          if (!siteUrl) return html;
+          return html
+            .replace(
+              /(<meta\s+(?:property|name)="(?:og|twitter):image"\s+content=")\.\/vsl-logo\.jpg(")/g,
+              `$1${siteUrl}/vsl-logo.jpg$2`
+            )
+            .replace(
+              /"image":\s*"\.\/vsl-logo\.jpg"/g,
+              `"image": "${siteUrl}/vsl-logo.jpg"`
+            )
+            .replace(
+              '<meta property="og:type" content="website" />',
+              `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${siteUrl}/" />\n    <link rel="canonical" href="${siteUrl}/" />`
+            );
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

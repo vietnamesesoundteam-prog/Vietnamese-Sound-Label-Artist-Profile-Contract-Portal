@@ -6,9 +6,11 @@ import { LegalModals, type LegalModalType } from './components/LegalModals';
 import { MultiServicePanel } from './components/MultiServicePanel';
 import {
   INITIAL_FORM_STATE,
+  parseServicesList,
   type OrderRecord,
   type PortalFormState,
   type PublicConfig,
+  type ServiceKey,
 } from './data/contractData';
 import { ambientAudio } from './utils/ambientAudio';
 import { fetchPublicConfig } from './utils/apiClient';
@@ -24,6 +26,8 @@ const isEditingEnv =
 
 export default function App() {
   const [view, setView] = useState<AppView>('portal');
+  const [initialMultiService, setInitialMultiService] =
+    useState<Exclude<ServiceKey, 'artist-profile'>>('distribution');
   const [data, setData] = useState<PortalFormState>(INITIAL_FORM_STATE);
   const [step, setStep] = useState(0);
   const [questionIdx, setQuestionIdx] = useState(0);
@@ -198,7 +202,10 @@ export default function App() {
             onLoginOrdersLoaded={setExistingOrders}
             onOrderCreated={(order) => setExistingOrders((prev) => [order, ...prev])}
             onOpenModal={setActiveModal}
-            onOpenMultiService={() => setView('services')}
+            onOpenMultiService={(service) => {
+              if (service) setInitialMultiService(service);
+              setView('services');
+            }}
           />
         )}
 
@@ -216,11 +223,13 @@ export default function App() {
             <MultiServicePanel
               data={data}
               existingOrders={existingOrders}
+              initialService={initialMultiService}
               onLoginSuccess={(payload) => {
                 setData((prev) => ({
                   ...prev,
                   ...payload.profile,
                   ...payload.links,
+                  selectedServices: parseServicesList(payload.profile?.services),
                   short: payload.code,
                   code: payload.fullCode,
                   terms: true,
@@ -229,6 +238,13 @@ export default function App() {
               }}
               onOrderCreated={(order) => setExistingOrders((prev) => [order, ...prev])}
               onGoRegisterNew={() => {
+                setData((prev) => ({
+                  ...prev,
+                  has: 'new',
+                  selectedServices: Array.from(
+                    new Set([...(prev.selectedServices || ['artist-profile']), 'membership'])
+                  ),
+                }));
                 setView('portal');
                 setStep(1);
               }}
@@ -236,7 +252,7 @@ export default function App() {
           </div>
         )}
 
-        {view === 'admin' && (
+        {isEditingEnv && view === 'admin' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-4">
               <button
@@ -268,15 +284,20 @@ export default function App() {
           onClick={() => setView(view === 'services' ? 'portal' : 'services')}
         >
           Dịch vụ khác
-        </button>{' '}
-        ·{' '}
-        <button
-          type="button"
-          className="vsl-lnk"
-          onClick={() => setView(view === 'admin' ? 'portal' : 'admin')}
-        >
-          Quản trị
-        </button>{' '}
+        </button>
+        {isEditingEnv && (
+          <>
+            {' '}
+            ·{' '}
+            <button
+              type="button"
+              className="vsl-lnk"
+              onClick={() => setView(view === 'admin' ? 'portal' : 'admin')}
+            >
+              Quản trị
+            </button>
+          </>
+        )}{' '}
         ·{' '}
         <button type="button" className="vsl-lnk" onClick={cycleTheme}>
           Đổi màu nền

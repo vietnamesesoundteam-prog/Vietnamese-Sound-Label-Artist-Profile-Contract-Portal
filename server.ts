@@ -39,6 +39,7 @@ const PROFILE_KEYS = [
   'srcOther',
   'affil',
   'affilName',
+  'services',
 ] as const;
 
 const VALID_ORDER_STATUSES = new Set(['pending_payment', 'paid', 'in_progress', 'active', 'cancelled']);

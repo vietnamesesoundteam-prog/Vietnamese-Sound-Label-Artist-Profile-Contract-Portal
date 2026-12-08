@@ -7,13 +7,17 @@ import {
   normalizeCodeInput,
   normalizeText,
   PACKAGES,
+  parseServicesList,
   PLATFORM_LINKS,
   PLUS_QUESTIONS,
   PROFILE_KEYS,
+  REGISTRATION_SERVICE_OPTIONS,
   type OrderRecord,
   type PackageKey,
   type PortalFormState,
   type PublicConfig,
+  type RegistrationOptionKey,
+  type ServiceKey,
 } from '../data/contractData';
 import {
   createServiceOrder,
@@ -36,7 +40,7 @@ interface ArtistPortalProps {
   onLoginOrdersLoaded: (orders: OrderRecord[]) => void;
   onOrderCreated: (order: OrderRecord) => void;
   onOpenModal: (modal: LegalModalType) => void;
-  onOpenMultiService: () => void;
+  onOpenMultiService: (service?: Exclude<ServiceKey, 'artist-profile'>) => void;
 }
 
 export const ArtistPortal: React.FC<ArtistPortalProps> = ({
@@ -71,6 +75,20 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
       return {
         ...prev,
         [key]: exists ? current.filter((x) => x !== option) : [...current, option],
+      };
+    });
+  };
+
+  const toggleServiceOption = (service: RegistrationOptionKey) => {
+    setError('');
+    setData((prev) => {
+      const current = prev.selectedServices || ['artist-profile'];
+      const exists = current.includes(service);
+      return {
+        ...prev,
+        selectedServices: exists
+          ? current.filter((item) => item !== service)
+          : [...current, service],
       };
     });
   };
@@ -121,6 +139,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
         ...prev,
         ...json.profile,
         ...json.links,
+        selectedServices: parseServicesList(json.profile?.services),
         reqId: prev.reqId || 'logged-in',
         short: json.code || code,
         code: json.fullCode || `${code}/HĐHT-VSL`,
@@ -164,12 +183,25 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
       setError('Vui lòng điền thông tin ở mục bạn vừa chọn.');
       return;
     }
+    if (!data.selectedServices || data.selectedServices.length === 0) {
+      setError('Vui lòng chọn ít nhất một dịch vụ bạn muốn sử dụng với mã hợp đồng này.');
+      return;
+    }
     if (!data.terms) {
       setError('Bạn cần đồng ý với điều khoản đính kèm và chính sách quyền riêng tư.');
       return;
     }
+
+    const proceedAfterRegister = () => {
+      if (data.selectedServices.includes('artist-profile')) {
+        goStep(2);
+      } else {
+        onOpenMultiService('distribution');
+      }
+    };
+
     if (data.reqId && data.code) {
-      goStep(2);
+      proceedAfterRegister();
       return;
     }
 
@@ -179,8 +211,13 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
     }
 
     const profilePayload = Object.fromEntries(
-      PROFILE_KEYS.map((k) => [k, data[k]]).filter(([, v]) => v !== undefined && v !== '')
-    );
+      PROFILE_KEYS.map((k) => {
+        if (k === 'services') {
+          return ['services', data.selectedServices.join(', ')];
+        }
+        return [k, data[k as keyof PortalFormState]];
+      }).filter(([, v]) => v !== undefined && v !== '')
+    ) as Record<string, string>;
 
     setBusy(true);
     try {
@@ -195,7 +232,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
         short: json.code,
         code: json.fullCode || `${json.code}/HĐHT-VSL`,
       }));
-      goStep(2);
+      proceedAfterRegister();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không kết nối được máy chủ, vui lòng thử lại.');
     } finally {
@@ -357,7 +394,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
       {options.map((opt) => {
         const raw = data[key];
         const isChecked = multi
-          ? Array.isArray(raw) && raw.includes(opt)
+          ? Array.isArray(raw) && (raw as string[]).includes(opt)
           : String(raw) === opt;
         const sub = CONDITIONAL_INPUTS[opt];
 
@@ -536,6 +573,36 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
             {renderOptions('affil', ['Độc lập', 'Trực thuộc đơn vị quản lý/label'])}
           </fieldset>
 
+          <fieldset className="vsl-fieldset">
+            <legend>Bạn muốn đăng ký dịch vụ nào?</legend>
+            <div className="vsl-opts col">
+              {REGISTRATION_SERVICE_OPTIONS.map((opt) => (
+                <label key={opt.id} className="vsl-opt">
+                  <input
+                    type="checkbox"
+                    checked={(data.selectedServices || ['artist-profile']).includes(opt.id)}
+                    onChange={() => toggleServiceOption(opt.id)}
+                  />
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                    <span>{opt.label}</span>
+                    {opt.note && (
+                      <small
+                        style={{
+                          fontSize: '12.5px',
+                          color: 'var(--mut)',
+                          fontWeight: 400,
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        {opt.note}
+                      </small>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <label className="vsl-opt vsl-chk">
             <input
               type="checkbox"
@@ -656,8 +723,20 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
           {existingOrders.length > 0 && (
             <p className="vsl-mut" style={{ fontSize: '14px' }}>
               Mã này đã có {existingOrders.length} đơn trước đó.{' '}
-              <button type="button" className="vsl-lnk" onClick={onOpenMultiService}>
+              <button type="button" className="vsl-lnk" onClick={() => onOpenMultiService()}>
                 Xem lịch sử đơn hoặc đăng ký dịch vụ khác
+              </button>
+            </p>
+          )}
+          {data.selectedServices.includes('membership') && (
+            <p className="vsl-mut" style={{ fontSize: '14px' }}>
+              Bạn đã chọn đăng ký thành viên Vietnamese Sound Label.{' '}
+              <button
+                type="button"
+                className="vsl-lnk"
+                onClick={() => onOpenMultiService('distribution')}
+              >
+                Mở đăng ký Phát hành nhạc số / Sản xuất âm nhạc trực tuyến
               </button>
             </p>
           )}
@@ -905,6 +984,18 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
             {statusMessage && (
               <p className="vsl-mut" style={{ marginTop: '12px', marginBottom: 0 }}>
                 {statusMessage}
+              </p>
+            )}
+            {data.selectedServices.includes('membership') && (
+              <p className="vsl-mut" style={{ marginTop: '10px', marginBottom: 0, fontSize: '14px' }}>
+                Tiếp tục với mã {data.code}:{' '}
+                <button
+                  type="button"
+                  className="vsl-lnk"
+                  onClick={() => onOpenMultiService('distribution')}
+                >
+                  Đăng ký Phát hành nhạc số / Sản xuất âm nhạc trực tuyến
+                </button>
               </p>
             )}
           </div>
