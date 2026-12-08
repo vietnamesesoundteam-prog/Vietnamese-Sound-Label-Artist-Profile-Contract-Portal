@@ -7,6 +7,7 @@ import {
   type OrderRecord,
   type PublicConfig,
 } from '../data/contractData';
+import { apiUrl, getApiBase, getLocalAdminSnapshot } from '../utils/apiClient';
 
 interface AdminConsoleProps {
   onConfigUpdated: () => void;
@@ -20,7 +21,7 @@ interface AdminExportPayload {
 }
 
 export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) => {
-  const [authStatus, setAuthStatus] = useState<'loading' | 'env' | 'claimed' | 'unclaimed'>('loading');
+  const [authStatus, setAuthStatus] = useState<'loading' | 'env' | 'claimed' | 'unclaimed' | 'static-local'>('loading');
   const [token, setToken] = useState<string>('');
   const [passcode, setPasscode] = useState('');
   const [confirmPasscode, setConfirmPasscode] = useState('');
@@ -48,19 +49,41 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
   const [configMessage, setConfigMessage] = useState('');
 
   useEffect(() => {
-    fetch('/api/admin/status')
-      .then((res) => res.json())
-      .then((json: { mode?: 'env' | 'claimed' | 'unclaimed' }) => {
+    if (!getApiBase() && typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')) {
+      setAuthStatus('static-local');
+      setToken('local');
+      setData(getLocalAdminSnapshot());
+      return;
+    }
+
+    fetch(apiUrl('/api/admin/status'))
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          if (getApiBase()) {
+            setAuthStatus('env');
+          } else {
+            setAuthStatus('static-local');
+            setToken('local');
+            setData(getLocalAdminSnapshot());
+          }
+          return;
+        }
+        const json = (await res.json()) as { mode?: 'env' | 'claimed' | 'unclaimed' };
         setAuthStatus(json.mode || 'env');
       })
       .catch(() => setAuthStatus('env'));
   }, []);
 
   const fetchAdminData = useCallback(async (bearer: string) => {
+    if (bearer === 'local') {
+      setData(getLocalAdminSnapshot());
+      return;
+    }
     setLoadingData(true);
     setDataError('');
     try {
-      const res = await fetch('/api/admin/export', {
+      const res = await fetch(apiUrl('/api/admin/export'), {
         headers: { Authorization: `Bearer ${bearer}` },
       });
       if (res.status === 401) {
@@ -71,8 +94,21 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
       }
       const json = (await res.json()) as AdminExportPayload & { error?: string };
       if (!res.ok) throw new Error(json.error || 'Không thể tải dữ liệu quản trị.');
-      setData(json);
-      setConfigDraft(json.config);
+      setData({
+        codePrefix: json.codePrefix || '071226',
+        config: json.config || {
+          codePrefix: '071226',
+          bankNo: '',
+          bankName: '',
+          bankOwner: '',
+          vat: '',
+          penalty: '',
+          zalo: '',
+        },
+        contracts: json.contracts || [],
+        orders: json.orders || [],
+      });
+      if (json.config) setConfigDraft(json.config);
     } catch (err) {
       setDataError(err instanceof Error ? err.message : 'Lỗi kết nối.');
     } finally {
@@ -101,11 +137,20 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
     setAuthBusy(true);
     try {
       const endpoint = authStatus === 'unclaimed' ? '/api/admin/claim' : '/api/admin/login';
-      const res = await fetch(endpoint, {
+      const res = await fetch(apiUrl(endpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcode.trim() }),
       });
+      if (res.status === 404 && getApiBase()) {
+        // Cloudflare Worker uses Bearer ADMIN_TOKEN directly on /api/admin/export
+        const directToken = passcode.trim();
+        setToken(directToken);
+        setPasscode('');
+        setConfirmPasscode('');
+        await fetchAdminData(directToken);
+        return;
+      }
       const json = (await res.json()) as { token?: string; error?: string };
       if (!res.ok || !json.token) {
         throw new Error(json.error || 'Xác thực không thành công.');
@@ -123,9 +168,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
   };
 
   const handleOrderStatusChange = async (orderId: number, status: string) => {
-    if (!token) return;
+    if (!token || token === 'local') return;
     try {
-      const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+      const res = await fetch(apiUrl(`/api/admin/orders/${orderId}/status`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -149,11 +194,11 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
 
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) return;
+    if (!token || token === 'local') return;
     setSavingConfig(true);
     setConfigMessage('');
     try {
-      const res = await fetch('/api/admin/config', {
+      const res = await fetch(apiUrl('/api/admin/config'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -363,7 +408,10 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onConfigUpdated }) =
             Quản trị Hợp đồng & Đơn dịch vụ
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Tiền tố mã hiện tại: <span className="font-mono-tabular">{data?.codePrefix || '071226'}</span> · Dữ liệu lưu trực tiếp trên SQLite
+            Tiền tố mã hiện tại: <span className="font-mono-tabular">{data?.codePrefix || '071226'}</span> ·{' '}
+            {authStatus === 'static-local'
+              ? 'Chế độ tĩnh (dữ liệu lưu tạm trên trình duyệt, chưa gắn Cloudflare Worker VITE_API_BASE)'
+              : 'Dữ liệu lưu trực tiếp trên máy chủ'}
           </p>
         </div>
 

@@ -9,6 +9,7 @@ import {
   type PortalFormState,
   type ServiceKey,
 } from '../data/contractData';
+import { createServiceOrder, loginWithContractCode } from '../utils/apiClient';
 
 interface MultiServicePanelProps {
   data: PortalFormState;
@@ -73,14 +74,14 @@ export const MultiServicePanel: React.FC<MultiServicePanelProps> = ({
     }
     setLoginBusy(true);
     try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, email: loginEmail.trim() }),
+      const json = await loginWithContractCode({ code, email: loginEmail.trim() });
+      onLoginSuccess({
+        code: json.code || code,
+        fullCode: json.fullCode || `${code}/HĐHT-VSL`,
+        profile: json.profile,
+        links: json.links,
+        orders: json.orders || [],
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không thể đăng nhập.');
-      onLoginSuccess(json);
       setSignName(json.profile?.fullName || '');
     } catch (err) {
       setLoginErr(err instanceof Error ? err.message : 'Lỗi kết nối.');
@@ -104,25 +105,19 @@ export const MultiServicePanel: React.FC<MultiServicePanelProps> = ({
 
     setSubmitBusy(true);
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: data.short,
-          email: data.email,
-          service: selectedService,
-          package: selectedPkg,
-          months: 1,
-          signName,
-          answers: {
-            projectTitle: projectTitle.trim(),
-            releaseDate: releaseDate.trim(),
-            notes: notes.trim(),
-          },
-        }),
+      const json = await createServiceOrder({
+        code: data.short,
+        email: data.email,
+        service: selectedService,
+        package: selectedPkg,
+        months: 1,
+        signName,
+        answers: {
+          projectTitle: projectTitle.trim(),
+          releaseDate: releaseDate.trim(),
+          notes: notes.trim(),
+        },
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không thể lưu đơn dịch vụ.');
 
       onOrderCreated({
         id: json.orderId,

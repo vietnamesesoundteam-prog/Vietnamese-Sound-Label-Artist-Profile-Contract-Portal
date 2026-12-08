@@ -11,6 +11,7 @@ import {
   type PublicConfig,
 } from './data/contractData';
 import { ambientAudio } from './utils/ambientAudio';
+import { fetchPublicConfig } from './utils/apiClient';
 
 type AppView = 'portal' | 'services' | 'admin';
 
@@ -43,9 +44,8 @@ export default function App() {
   });
 
   const loadPublicConfig = useCallback(() => {
-    fetch('/api/config')
-      .then((res) => res.json())
-      .then((json: PublicConfig) => {
+    fetchPublicConfig()
+      .then((json) => {
         if (json.codePrefix) {
           setConfig(json);
         }
@@ -147,7 +147,7 @@ export default function App() {
           style={{ cursor: 'pointer' }}
           onClick={() => setView('portal')}
         >
-          <img className="vsl-logo" src="/vsl-logo.jpg" alt="Logo Vietnamese Sound Label" />
+          <img className="vsl-logo" src="./vsl-logo.jpg" alt="Logo Vietnamese Sound Label" />
           <span>Vietnamese Sound Label x DaraNox</span>
         </div>
 

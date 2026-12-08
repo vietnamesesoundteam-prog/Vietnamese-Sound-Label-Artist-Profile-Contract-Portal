@@ -15,6 +15,11 @@ import {
   type PortalFormState,
   type PublicConfig,
 } from '../data/contractData';
+import {
+  createServiceOrder,
+  loginWithContractCode,
+  registerArtistContract,
+} from '../utils/apiClient';
 import { exportContractPdf } from '../utils/pdfExport';
 import { LegalContractDocument } from './LegalContractDocument';
 import { type LegalModalType } from './LegalModals';
@@ -110,13 +115,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
 
     setBusy(true);
     try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, email: data.loginEmail.trim() }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Mã hợp đồng hoặc email chưa đúng.');
+      const json = await loginWithContractCode({ code, email: data.loginEmail.trim() });
 
       setData((prev) => ({
         ...prev,
@@ -185,17 +184,11 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
 
     setBusy(true);
     try {
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestId,
-          terms: true,
-          profile: profilePayload,
-        }),
+      const json = await registerArtistContract({
+        requestId,
+        terms: true,
+        profile: profilePayload,
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không thể tạo mã hợp đồng.');
       setData((prev) => ({
         ...prev,
         reqId: requestId,
@@ -315,22 +308,16 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
           PLATFORM_LINKS.map((l) => [l.key, data[l.key]]).filter(([, v]) => Boolean(v))
         );
 
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            code: data.short,
-            email: data.email,
-            service: 'artist-profile',
-            package: data.pkg || 'basic',
-            months: data.mo || 1,
-            signName: data.signName.trim(),
-            answers,
-            links,
-          }),
+        const json = await createServiceOrder({
+          code: data.short,
+          email: data.email,
+          service: 'artist-profile',
+          package: data.pkg || 'basic',
+          months: data.mo || 1,
+          signName: data.signName.trim(),
+          answers,
+          links,
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Không thể lưu đơn hợp đồng.');
 
         setData((prev) => ({ ...prev, savedOrderId: json.orderId }));
         onOrderCreated({
@@ -415,7 +402,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
       {step === 0 && (
         <>
           <section className="vsl-hero">
-            <img className="vsl-logo-big" src="/vsl-logo.jpg" alt="Vietnamese Sound Label" />
+            <img className="vsl-logo-big" src="./vsl-logo.jpg" alt="Vietnamese Sound Label" />
             <h1>
               Xin chào, chào mừng bạn đến với{' '}
               <span className="vsl-gt">Vietnamese Sound Label</span>.
