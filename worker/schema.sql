@@ -1,4 +1,3 @@
--- Chạy một lần: npx wrangler d1 execute vsl-contracts --remote --file=schema.sql
 CREATE TABLE IF NOT EXISTS contracts (
   seq        INTEGER PRIMARY KEY AUTOINCREMENT,
   req_id     TEXT NOT NULL UNIQUE,
