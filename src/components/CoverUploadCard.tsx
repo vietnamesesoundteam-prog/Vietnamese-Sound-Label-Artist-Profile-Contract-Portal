@@ -1,14 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { type User } from 'firebase/auth';
 import {
   buildContractImageFileName,
-  DRIVE_FOLDER_URL,
-  getAccessToken,
-  getCurrentDriveUser,
-  googleSignIn,
-  initAuth,
-  logoutGoogleDrive,
-  uploadImageToDriveFolder,
+  uploadCoverImageViaApp,
   validateCoverImageFile,
 } from '../utils/googleDrive';
 
@@ -20,11 +13,11 @@ interface QueuedImage {
   progress: number;
   status: 'pending' | 'uploading' | 'done' | 'error';
   error?: string;
-  driveLink?: string;
 }
 
 interface CoverUploadCardProps {
   contractShortCode: string;
+  contractEmail: string;
   uploadedFiles: string[];
   onUploadedFilesChange: (files: string[]) => void;
   onError: (msg: string) => void;
@@ -40,14 +33,12 @@ function formatFileSize(bytes: number): string {
 
 export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
   contractShortCode,
+  contractEmail,
   uploadedFiles,
   onUploadedFilesChange,
   onError,
   onUploadBusyChange,
 }) => {
-  const [driveUser, setDriveUser] = useState<User | null>(() => getCurrentDriveUser());
-  const [hasToken, setHasToken] = useState<boolean>(() => Boolean(getAccessToken()));
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [queuedImages, setQueuedImages] = useState<QueuedImage[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -55,18 +46,7 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
   queuedRef.current = queuedImages;
 
   useEffect(() => {
-    const unsubscribe = initAuth(
-      (user, token) => {
-        setDriveUser(user);
-        setHasToken(Boolean(token));
-      },
-      () => {
-        setDriveUser(getCurrentDriveUser());
-        setHasToken(Boolean(getAccessToken()));
-      }
-    );
     return () => {
-      unsubscribe();
       for (const item of queuedRef.current) {
         URL.revokeObjectURL(item.previewUrl);
       }
@@ -125,37 +105,8 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
     });
   };
 
-  const handleGoogleSignIn = async () => {
-    onError('');
-    setIsLoggingIn(true);
-    try {
-      const { user, accessToken } = await googleSignIn();
-      setDriveUser(user);
-      setHasToken(Boolean(accessToken));
-    } catch (err) {
-      onError(
-        err instanceof Error
-          ? err.message
-          : 'Không thể đăng nhập Google. Vui lòng thử lại.'
-      );
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    await logoutGoogleDrive();
-    setDriveUser(null);
-    setHasToken(false);
-  };
-
   const handleUploadAll = async () => {
     onError('');
-    if (!getAccessToken()) {
-      onError('Vui lòng bấm «Sign in with Google» để kết nối Google Drive trước khi tải ảnh lên.');
-      return;
-    }
-
     const pendingItems = queuedImages.filter((item) => item.status !== 'done');
     if (pendingItems.length === 0) {
       if (uploadedFiles.length === 0) {
@@ -167,7 +118,7 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
     setUploading(true);
     onUploadBusyChange(true);
 
-    const newlyUploadedLabels: string[] = [...uploadedFiles];
+    const newlyUploadedNames: string[] = [...uploadedFiles];
 
     try {
       for (const item of pendingItems) {
@@ -180,12 +131,14 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
 
         setQueuedImages((prev) =>
           prev.map((q) =>
-            q.id === item.id ? { ...q, status: 'uploading', progress: 5, error: undefined } : q
+            q.id === item.id ? { ...q, status: 'uploading', progress: 3, error: undefined } : q
           )
         );
 
         try {
-          const uploaded = await uploadImageToDriveFolder({
+          const uploaded = await uploadCoverImageViaApp({
+            code: contractShortCode,
+            email: contractEmail,
             file: item.file,
             fileName: finalName,
             onProgress: (pct) => {
@@ -203,33 +156,28 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
                     targetName: uploaded.name,
                     progress: 100,
                     status: 'done',
-                    driveLink: uploaded.webViewLink,
                   }
                 : q
             )
           );
 
-          const entry = `${uploaded.name} (${uploaded.webViewLink})`;
-          if (!newlyUploadedLabels.includes(entry)) {
-            newlyUploadedLabels.push(entry);
+          if (!newlyUploadedNames.includes(uploaded.name)) {
+            newlyUploadedNames.push(uploaded.name);
           }
         } catch (err) {
           const message =
-            err instanceof Error ? err.message : 'Tải ảnh lên Google Drive thất bại.';
+            err instanceof Error ? err.message : 'Tải ảnh lên hệ thống thất bại.';
           setQueuedImages((prev) =>
             prev.map((q) =>
               q.id === item.id ? { ...q, status: 'error', error: message } : q
             )
           );
-          if (!getAccessToken()) {
-            setHasToken(false);
-          }
           onError(message);
           break;
         }
       }
 
-      onUploadedFilesChange(newlyUploadedLabels);
+      onUploadedFilesChange(newlyUploadedNames);
     } finally {
       setUploading(false);
       onUploadBusyChange(false);
@@ -240,96 +188,11 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
     <fieldset className="vsl-fieldset">
       <legend>Tải lên hình ảnh cá nhân / logo</legend>
       <p className="vsl-mut" style={{ marginTop: 0, marginBottom: '14px' }}>
-        Chọn ảnh định dạng <b>PNG</b> hoặc <b>JPG</b> với kích thước <b>dưới 100 MB</b>. Tệp sẽ tự
-        động được đặt tên theo mã đăng ký{' '}
-        <b className="font-mono-tabular">{contractShortCode || '071226-1'}</b> và đẩy vào{' '}
-        <a
-          href={DRIVE_FOLDER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="vsl-lnk"
-        >
-          thư mục Google Drive
-        </a>
-        .
+        Chọn ảnh định dạng <b>PNG</b> hoặc <b>JPG</b> với kích thước <b>dưới 100 MB</b>. Tên tệp
+        sẽ tự động được đặt theo mã đăng ký{' '}
+        <b className="font-mono-tabular">{contractShortCode || '071226-1'}</b> và gửi tiếp nhận qua
+        hệ thống của Vietnamese Sound Label.
       </p>
-
-      <div
-        className="vsl-box"
-        style={{
-          padding: '14px 16px',
-          marginBottom: '14px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        {!hasToken ? (
-          <>
-            <div style={{ fontSize: '13.5px', color: 'var(--mut)', flex: '1 1 220px' }}>
-              Kết nối tài khoản Google để đẩy ảnh trực tiếp lên thư mục Drive:
-            </div>
-            <button
-              type="button"
-              className="gsi-material-button"
-              disabled={isLoggingIn}
-              onClick={handleGoogleSignIn}
-            >
-              <div className="gsi-material-button-state" />
-              <div className="gsi-material-button-content-wrapper">
-                <div className="gsi-material-button-icon">
-                  <svg
-                    version="1.1"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 48 48"
-                    style={{ display: 'block' }}
-                  >
-                    <path
-                      fill="#EA4335"
-                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                    />
-                    <path
-                      fill="#4285F4"
-                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                    />
-                    <path fill="none" d="M0 0h48v48H0z" />
-                  </svg>
-                </div>
-                <span className="gsi-material-button-contents">
-                  {isLoggingIn ? 'Đang kết nối…' : 'Sign in with Google'}
-                </span>
-                <span style={{ display: 'none' }}>Sign in with Google</span>
-              </div>
-            </button>
-          </>
-        ) : (
-          <>
-            <div style={{ fontSize: '13.5px' }}>
-              Đã kết nối Google Drive:{' '}
-              <b>{driveUser?.email || 'Tài khoản Google đã xác thực'}</b>
-            </div>
-            <button
-              type="button"
-              className="vsl-lnk"
-              style={{ fontSize: '13px' }}
-              disabled={uploading}
-              onClick={handleLogout}
-            >
-              Đổi tài khoản
-            </button>
-          </>
-        )}
-      </div>
 
       <label
         style={{
@@ -407,7 +270,7 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
                 <div style={{ fontSize: '12.5px', color: 'var(--mut)' }}>
                   {item.file.name} · {formatFileSize(item.file.size)}
                   {item.status === 'uploading' && ` · Đang tải ${item.progress}%`}
-                  {item.status === 'done' && ' · Đã lưu lên Google Drive'}
+                  {item.status === 'done' && ' · Đã gửi lên hệ thống'}
                 </div>
                 {item.status === 'uploading' && (
                   <div
@@ -452,11 +315,11 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
             <button
               type="button"
               className="vsl-btn"
-              disabled={uploading || !hasToken}
+              disabled={uploading}
               onClick={handleUploadAll}
               style={{ justifySelf: 'start' }}
             >
-              {uploading ? 'Đang đẩy ảnh lên Google Drive…' : 'Đẩy ảnh lên Google Drive'}
+              {uploading ? 'Đang gửi ảnh lên hệ thống…' : 'Tải ảnh lên hệ thống'}
             </button>
           )}
         </div>
@@ -473,30 +336,14 @@ export const CoverUploadCard: React.FC<CoverUploadCardProps> = ({
           }}
         >
           <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-            ✓ Ảnh đã đẩy lên thư mục Google Drive ({uploadedFiles.length} tệp):
+            ✓ Ảnh đã gửi lên hệ thống ({uploadedFiles.length} tệp):
           </div>
           <ul style={{ margin: 0, paddingLeft: '18px', display: 'grid', gap: '4px' }}>
-            {uploadedFiles.map((entry) => {
-              const match = entry.match(/^(.+?)\s+\((https:\/\/.+)\)$/);
-              const label = match ? match[1] : entry;
-              const href = match ? match[2] : '';
-              return (
-                <li key={entry} className="font-mono-tabular">
-                  {href ? (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="vsl-lnk"
-                    >
-                      {label}
-                    </a>
-                  ) : (
-                    label
-                  )}
-                </li>
-              );
-            })}
+            {uploadedFiles.map((fileName) => (
+              <li key={fileName} className="font-mono-tabular">
+                {fileName}
+              </li>
+            ))}
           </ul>
         </div>
       )}

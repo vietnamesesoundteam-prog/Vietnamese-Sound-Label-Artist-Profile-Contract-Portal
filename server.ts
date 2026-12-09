@@ -272,10 +272,101 @@ function findContractByCodeAndEmail(code: unknown, email: unknown) {
     | undefined;
 }
 
+const MAX_IMAGE_BYTES = 100 * 1024 * 1024;
+const MAX_CHUNK_BYTES = 5 * 1024 * 1024;
+
+function isValidBridgeUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url.trim());
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'script.google.com' ||
+        parsed.hostname.endsWith('.googleusercontent.com'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isValidDriveUploadUri(url: string): boolean {
+  try {
+    const parsed = new URL(url.trim());
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname === 'www.googleapis.com' &&
+      parsed.pathname.startsWith('/upload/drive/v3/files')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function signUploadToken(payloadObj: Record<string, unknown>): string {
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(payloadB64)
+    .digest('base64url');
+  return `${payloadB64}.${sig}`;
+}
+
+function verifyUploadToken(token: string): {
+  sessionUri: string;
+  mimeType: string;
+  fileSize: number;
+  fileName: string;
+  exp: number;
+} | null {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  const expected = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(payloadB64)
+    .digest('base64url');
+  if (!timingSafeCompareText(sig, expected)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      sessionUri?: string;
+      mimeType?: string;
+      fileSize?: number;
+      fileName?: string;
+      exp?: number;
+    };
+    if (
+      !parsed ||
+      typeof parsed.exp !== 'number' ||
+      parsed.exp < Date.now() ||
+      !parsed.sessionUri ||
+      !parsed.mimeType ||
+      !parsed.fileSize ||
+      !parsed.fileName
+    ) {
+      return null;
+    }
+    return {
+      sessionUri: parsed.sessionUri,
+      mimeType: parsed.mimeType,
+      fileSize: parsed.fileSize,
+      fileName: parsed.fileName,
+      exp: parsed.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function escapeHtmlTitle(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '256kb' }));
 
   // Public config for contract defaults and pricing
   app.get('/api/config', (_req, res) => {
@@ -448,6 +539,210 @@ async function startServer() {
     } catch (error) {
       console.error('Order error:', error);
       res.status(500).json({ error: 'Lỗi hệ thống khi lưu đơn dịch vụ.' });
+    }
+  });
+
+  // Intermediary Google Drive endpoints (keep folder IDs & credentials strictly on server)
+  app.post('/api/drive/init-image', async (req, res) => {
+    try {
+      const body = req.body || {};
+      const record = findContractByCodeAndEmail(body.code, body.email);
+      if (!record) {
+        res.status(401).json({ error: 'Mã hợp đồng hoặc email chưa đúng.' });
+        return;
+      }
+
+      const bridgeUrl = (process.env.DRIVE_BRIDGE_URL || '').trim();
+      if (!isValidBridgeUrl(bridgeUrl)) {
+        res.status(503).json({
+          error:
+            'Cầu nối lưu trữ trung gian chưa được cấu hình (thiếu DRIVE_BRIDGE_URL trên máy chủ/Worker).',
+        });
+        return;
+      }
+
+      const mimeType =
+        body.mimeType === 'image/png'
+          ? 'image/png'
+          : body.mimeType === 'image/jpeg'
+            ? 'image/jpeg'
+            : '';
+      const fileSize = Number(body.fileSize || 0);
+      const fileName = sanitizeString(body.fileName, 120).replace(/[\\/:*?"<>|]/g, '_');
+      if (!mimeType || !fileName || !Number.isFinite(fileSize) || fileSize <= 0 || fileSize >= MAX_IMAGE_BYTES) {
+        res.status(400).json({ error: 'Tệp phải là ảnh PNG hoặc JPG có dung lượng dưới 100 MB.' });
+        return;
+      }
+
+      const bridgeRes = await fetch(bridgeUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'initImage',
+          secret: (process.env.DRIVE_BRIDGE_SECRET || '').trim(),
+          fileName,
+          mimeType,
+          fileSize,
+        }),
+      });
+      const bridgeJson = (await bridgeRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        sessionUri?: string;
+        error?: string;
+      };
+      if (!bridgeRes.ok || !bridgeJson.ok || !bridgeJson.sessionUri || !isValidDriveUploadUri(bridgeJson.sessionUri)) {
+        res.status(502).json({
+          error: bridgeJson.error || 'Không khởi tạo được phiên lưu ảnh qua hệ thống trung gian.',
+        });
+        return;
+      }
+
+      const uploadToken = signUploadToken({
+        sessionUri: bridgeJson.sessionUri,
+        mimeType,
+        fileSize,
+        fileName,
+        exp: Date.now() + 30 * 60 * 1000,
+      });
+
+      res.json({ uploadToken, fileName });
+    } catch (error) {
+      console.error('Drive init-image error:', error);
+      res.status(500).json({ error: 'Lỗi hệ thống khi khởi tạo phiên tải ảnh.' });
+    }
+  });
+
+  app.put(
+    '/api/drive/upload-chunk',
+    express.raw({ type: ['image/png', 'image/jpeg', 'application/octet-stream'], limit: '5mb' }),
+    async (req, res) => {
+      try {
+        const token = sanitizeString(req.header('X-Upload-Token'), 2000);
+        const contentRange = sanitizeString(req.header('X-Content-Range'), 100);
+        const session = verifyUploadToken(token);
+        if (!session || !isValidDriveUploadUri(session.sessionUri)) {
+          res.status(401).json({ error: 'Phiên tải ảnh không hợp lệ hoặc đã hết hạn.' });
+          return;
+        }
+
+        const rangeMatch = contentRange.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
+        if (!rangeMatch) {
+          res.status(400).json({ error: 'Thông tin mảnh dữ liệu không hợp lệ.' });
+          return;
+        }
+        const start = Number(rangeMatch[1]);
+        const end = Number(rangeMatch[2]);
+        const total = Number(rangeMatch[3]);
+        if (total !== session.fileSize || start > end || end >= total) {
+          res.status(400).json({ error: 'Kích thước mảnh ảnh không khớp phiên tải lên.' });
+          return;
+        }
+
+        const chunkBuf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        if (chunkBuf.byteLength <= 0 || chunkBuf.byteLength > MAX_CHUNK_BYTES) {
+          res.status(413).json({ error: 'Kích thước mỗi phần tải lên vượt giới hạn cho phép.' });
+          return;
+        }
+
+        const driveRes = await fetch(session.sessionUri, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': session.mimeType,
+            'Content-Range': contentRange,
+          },
+          body: new Uint8Array(chunkBuf),
+        });
+
+        if (driveRes.status === 308) {
+          res.json({ ok: true, done: false });
+          return;
+        }
+        if (driveRes.ok) {
+          const parsed = (await driveRes.json().catch(() => ({}))) as { name?: string };
+          res.json({ ok: true, done: true, name: parsed.name || session.fileName });
+          return;
+        }
+        res.status(502).json({ error: `Đẩy mảnh ảnh lên lưu trữ thất bại (mã ${driveRes.status}).` });
+      } catch (error) {
+        console.error('Drive chunk upload error:', error);
+        res.status(500).json({ error: 'Lỗi hệ thống khi đẩy ảnh lên lưu trữ.' });
+      }
+    }
+  );
+
+  app.post('/api/drive/save-contract-doc', async (req, res) => {
+    try {
+      const body = req.body || {};
+      const record = findContractByCodeAndEmail(body.code, body.email);
+      if (!record) {
+        res.status(401).json({ error: 'Mã hợp đồng hoặc email chưa đúng.' });
+        return;
+      }
+
+      const bridgeUrl = (process.env.DRIVE_BRIDGE_URL || '').trim();
+      if (!isValidBridgeUrl(bridgeUrl)) {
+        res.status(503).json({
+          error:
+            'Cầu nối lưu trữ trung gian chưa được cấu hình (thiếu DRIVE_BRIDGE_URL trên máy chủ/Worker).',
+        });
+        return;
+      }
+
+      const fileName = sanitizeString(body.fileName, 140).replace(/[\\/:*?"<>|]/g, ' ').trim();
+      const bodyHtml = String(body.bodyHtml || '');
+      if (!fileName || !bodyHtml || bodyHtml.length > 150000) {
+        res.status(400).json({ error: 'Nội dung bản sao hợp đồng không hợp lệ.' });
+        return;
+      }
+
+      const fullHtml = `<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>${escapeHtmlTitle(fileName)}</title>
+    <style>
+      body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000000; }
+      h1 { font-size: 15pt; font-weight: bold; text-align: center; margin: 0 0 6pt; }
+      h2 { font-size: 13pt; font-weight: bold; margin: 14pt 0 6pt; }
+      h3 { font-size: 12pt; font-weight: bold; margin: 10pt 0 4pt; }
+      p { margin: 4pt 0; text-align: justify; }
+      table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+      th, td { border: 1px solid #000000; padding: 5pt 7pt; vertical-align: top; text-align: left; }
+      th { font-weight: bold; background-color: #eeeeee; }
+      ul { margin: 4pt 0; padding-left: 18pt; }
+    </style>
+  </head>
+  <body>${bodyHtml}</body>
+</html>`;
+
+      const bridgeRes = await fetch(bridgeUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'saveContractDoc',
+          secret: (process.env.DRIVE_BRIDGE_SECRET || '').trim(),
+          fileName,
+          fullHtml,
+        }),
+      });
+      const bridgeJson = (await bridgeRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        name?: string;
+        error?: string;
+      };
+      if (!bridgeRes.ok || !bridgeJson.ok) {
+        res.status(502).json({
+          error: bridgeJson.error || 'Không lưu được bản sao hợp đồng qua hệ thống trung gian.',
+        });
+        return;
+      }
+
+      res.json({ ok: true, name: bridgeJson.name || fileName });
+    } catch (error) {
+      console.error('Drive save-contract-doc error:', error);
+      res.status(500).json({ error: 'Lỗi hệ thống khi gửi bản sao hợp đồng.' });
     }
   });
 

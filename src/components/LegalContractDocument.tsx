@@ -669,7 +669,7 @@ export const LegalContractDocument: React.FC<LegalContractDocumentProps> = ({
                   {chk(data.b_cover, 'Không hiển thị hình ảnh')} Không hiển thị hình ảnh
                   {data.coverDriveFiles?.length ? (
                     <div style={{ marginTop: '3px', fontSize: '13px' }}>
-                      Tệp đã tải lên Drive: {data.coverDriveFiles.join(', ')}
+                      Tệp ảnh đính kèm: {data.coverDriveFiles.join(', ')}
                     </div>
                   ) : null}
                 </td>
