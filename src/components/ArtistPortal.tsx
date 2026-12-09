@@ -683,42 +683,79 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
           <fieldset className="vsl-fieldset">
             <legend>Thời hạn đăng ký</legend>
             <div className="vsl-opts">
-              {[1, 3, 6, 12].map((months) => (
-                <label key={months} className="vsl-opt">
-                  <input
-                    type="radio"
-                    name="mo"
-                    checked={data.mo === months}
-                    onChange={() => updateField('mo', months)}
-                  />
-                  <span>{months} tháng</span>
-                </label>
-              ))}
+              {[1, 3, 6, 12].map((months) => {
+                const isSelected = data.mo === months;
+                const pkgInfo = data.pkg ? PACKAGES[data.pkg] : null;
+                const listTotal = pkgInfo ? pkgInfo.listPrice * months : 0;
+                const finalTotal = pkgInfo ? calculatePackageAmount(data.pkg, months) : 0;
+                const hasDiscount = Boolean(pkgInfo && finalTotal < listTotal);
+
+                return (
+                  <label key={months} className="vsl-opt">
+                    <input
+                      type="radio"
+                      name="mo"
+                      checked={isSelected}
+                      onChange={() => updateField('mo', months)}
+                    />
+                    <span>
+                      {months} tháng
+                      {isSelected && pkgInfo && (
+                        <small
+                          className="font-mono-tabular"
+                          style={{ marginLeft: '8px', fontWeight: 600 }}
+                        >
+                          {hasDiscount ? (
+                            <>
+                              <s style={{ color: 'var(--mut)', marginRight: '6px' }}>
+                                {formatVnd(listTotal)}
+                              </s>
+                              <span style={{ color: 'var(--hot)' }}>{formatVnd(finalTotal)}</span>
+                            </>
+                          ) : (
+                            <span style={{ color: 'var(--acc)' }}>{formatVnd(finalTotal)}</span>
+                          )}
+                        </small>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
-          {data.pkg && (
-            <div className="vsl-sum">
-              <b>
-                {PACKAGES[data.pkg].name} · {data.mo} tháng
-              </b>
-              <br />
-              <span className="vsl-tot font-mono-tabular">
-                {formatVnd(calculatePackageAmount(data.pkg, data.mo))}
-              </span>
-              {data.pkg === 'basic' ? (
-                <small>
-                  Tiết kiệm{' '}
-                  {formatVnd(49000 * data.mo - calculatePackageAmount(data.pkg, data.mo))} so với
-                  giá niêm yết {formatVnd(49000 * data.mo)}
-                </small>
-              ) : (
-                <small>
-                  Giá niêm yết ({formatVnd(PACKAGES[data.pkg].listPrice)} × {data.mo} tháng)
-                </small>
-              )}
-            </div>
-          )}
+          {data.pkg && (() => {
+            const pkgInfo = PACKAGES[data.pkg];
+            const listTotal = pkgInfo.listPrice * data.mo;
+            const finalTotal = calculatePackageAmount(data.pkg, data.mo);
+            const hasDiscount = finalTotal < listTotal;
+
+            return (
+              <div className="vsl-sum">
+                <b>
+                  {pkgInfo.name} · {data.mo} tháng
+                </b>
+                <br />
+                {hasDiscount ? (
+                  <>
+                    <s
+                      className="font-mono-tabular"
+                      style={{ color: 'var(--mut)', fontSize: '18px', marginRight: '10px' }}
+                    >
+                      {formatVnd(listTotal)}
+                    </s>
+                    <span className="vsl-tot font-mono-tabular">{formatVnd(finalTotal)}</span>
+                    <small>
+                      Tiết kiệm {formatVnd(listTotal - finalTotal)} so với giá gốc{' '}
+                      {formatVnd(listTotal)}
+                    </small>
+                  </>
+                ) : (
+                  <span className="vsl-tot font-mono-tabular">{formatVnd(finalTotal)}</span>
+                )}
+              </div>
+            );
+          })()}
 
           {existingOrders.length > 0 && (
             <p className="vsl-mut" style={{ fontSize: '14px' }}>
