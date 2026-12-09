@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BASIC_QUESTIONS,
   calculatePackageAmount,
   CONDITIONAL_INPUTS,
   formatVnd,
+  INITIAL_FORM_STATE,
   normalizeCodeInput,
   normalizeText,
   PACKAGES,
@@ -24,7 +25,17 @@ import {
   loginWithContractCode,
   registerArtistContract,
 } from '../utils/apiClient';
+import {
+  buildContractDocFileName,
+  CONTRACT_DRIVE_FOLDER_URL,
+  getAccessToken,
+  getCurrentDriveUser,
+  googleSignIn,
+  initAuth,
+  uploadContractDocToDriveFolder,
+} from '../utils/googleDrive';
 import { exportContractPdf } from '../utils/pdfExport';
+import { CoverUploadCard } from './CoverUploadCard';
 import { LegalContractDocument } from './LegalContractDocument';
 import { type LegalModalType } from './LegalModals';
 
@@ -59,11 +70,37 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
 }) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [completing, setCompleting] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [hasDriveToken, setHasDriveToken] = useState<boolean>(() => Boolean(getAccessToken()));
+  const [driveEmail, setDriveEmail] = useState<string>(() => getCurrentDriveUser()?.email || '');
+  const [driveSigningIn, setDriveSigningIn] = useState(false);
+  const [contractDocLink, setContractDocLink] = useState('');
+  const [completionNotice, setCompletionNotice] = useState<{
+    code: string;
+    docLink: string;
+    docName: string;
+  } | null>(null);
   const docRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (user, token) => {
+        setHasDriveToken(Boolean(token));
+        setDriveEmail(user.email || '');
+      },
+      () => {
+        setHasDriveToken(Boolean(getAccessToken()));
+        setDriveEmail(getCurrentDriveUser()?.email || '');
+      }
+    );
+    return () => unsubscribe();
+  }, []);
 
   const updateField = <K extends keyof PortalFormState>(key: K, value: PortalFormState[K]) => {
     setError('');
+    setCompletionNotice(null);
     setData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -100,8 +137,10 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
     if (jumpLastQuestion) {
       if (nextStep === 3) {
         const count =
-          (data.pkg === 'basic' ? BASIC_QUESTIONS.length : PLUS_QUESTIONS.length) +
-          (data.pkg === 'sig' ? 1 : 0);
+          data.pkg === 'basic'
+            ? BASIC_QUESTIONS.length +
+              (data.b_cover === 'Sử dụng ảnh tôi cung cấp' ? 1 : 0)
+            : PLUS_QUESTIONS.length + (data.pkg === 'sig' ? 1 : 0);
         setQuestionIdx(Math.max(0, count - 1));
       } else if (nextStep === 4) {
         setQuestionIdx(PLATFORM_LINKS.length - 1);
@@ -249,13 +288,38 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
     goStep(3);
   };
 
-  const activeQuestions = data.pkg === 'basic' ? BASIC_QUESTIONS : PLUS_QUESTIONS;
-  const totalStep3Questions = activeQuestions.length + (data.pkg === 'sig' ? 1 : 0);
+  type Step3Item =
+    | { kind: 'question'; def: (typeof BASIC_QUESTIONS)[number] }
+    | { kind: 'cover_upload' }
+    | { kind: 'sig_details' };
+
+  const step3Items: Step3Item[] = [];
+  if (data.pkg === 'basic') {
+    for (const q of BASIC_QUESTIONS) {
+      step3Items.push({ kind: 'question', def: q });
+      if (q.key === 'b_cover' && data.b_cover === 'Sử dụng ảnh tôi cung cấp') {
+        step3Items.push({ kind: 'cover_upload' });
+      }
+    }
+  } else {
+    for (const q of PLUS_QUESTIONS) {
+      step3Items.push({ kind: 'question', def: q });
+    }
+    if (data.pkg === 'sig') {
+      step3Items.push({ kind: 'sig_details' });
+    }
+  }
+
+  const totalStep3Questions = step3Items.length;
+  const safeQuestionIdx = Math.min(questionIdx, Math.max(0, totalStep3Questions - 1));
+  const activeStep3Item = step3Items[safeQuestionIdx];
 
   const handleStep3Next = () => {
     setError('');
-    if (questionIdx < activeQuestions.length) {
-      const q = activeQuestions[questionIdx];
+    if (!activeStep3Item) return;
+
+    if (activeStep3Item.kind === 'question') {
+      const q = activeStep3Item.def;
       const rawVal = data[q.key];
       const values = Array.isArray(rawVal) ? rawVal : rawVal ? [String(rawVal)] : [];
       if (values.length === 0) {
@@ -270,13 +334,20 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
           return;
         }
       }
+    } else if (activeStep3Item.kind === 'cover_upload') {
+      if (!data.coverDriveFiles || data.coverDriveFiles.length === 0) {
+        setError(
+          'Vui lòng đẩy ít nhất 1 ảnh PNG hoặc JPG lên Google Drive trước khi tiếp tục (hoặc bấm Quay lại để chọn Không hiển thị hình ảnh).'
+        );
+        return;
+      }
     } else if (!data.sigConcept.trim()) {
       setError('Vui lòng mô tả concept và yêu cầu thiết kế riêng.');
       return;
     }
 
-    if (questionIdx < totalStep3Questions - 1) {
-      setQuestionIdx((prev) => prev + 1);
+    if (safeQuestionIdx < totalStep3Questions - 1) {
+      setQuestionIdx(safeQuestionIdx + 1);
     } else {
       goStep(4);
     }
@@ -313,6 +384,100 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
     goStep(5);
   };
 
+  const ensureOrderSaved = async () => {
+    if (data.savedOrderId) return data.savedOrderId;
+
+    setStatusMessage('Đang lưu đơn lên hệ thống…');
+    const answerKeys = [
+      ...BASIC_QUESTIONS.map((q) => q.key),
+      ...PLUS_QUESTIONS.map((q) => q.key),
+      'coverDriveFiles',
+      'plusStyleOther',
+      'hex',
+      'ref',
+      'sigConcept',
+      'sigDomain',
+      'sigAssets',
+    ] as Array<keyof PortalFormState>;
+
+    const answers = Object.fromEntries(
+      answerKeys
+        .map((k) => [k, data[k]])
+        .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
+    );
+    const links = Object.fromEntries(
+      PLATFORM_LINKS.map((l) => [l.key, data[l.key]]).filter(([, v]) => Boolean(v))
+    );
+
+    const json = await createServiceOrder({
+      code: data.short,
+      email: data.email,
+      service: 'artist-profile',
+      package: data.pkg || 'basic',
+      months: data.mo || 1,
+      signName: data.signName.trim(),
+      answers,
+      links,
+    });
+
+    setData((prev) => ({ ...prev, savedOrderId: json.orderId }));
+    onOrderCreated({
+      id: json.orderId,
+      seq: Number(data.short.split('-').pop() || 0),
+      service: 'artist-profile',
+      package: data.pkg || 'basic',
+      months: data.mo || 1,
+      amount: json.amount,
+      answers: JSON.stringify(answers),
+      sign_name: data.signName.trim(),
+      status: json.status || 'pending_payment',
+      created_at: new Date().toISOString(),
+    });
+    return json.orderId;
+  };
+
+  const ensureContractDocUploaded = async (): Promise<{ name: string; webViewLink: string }> => {
+    const shortCode = data.short || `${config.codePrefix}-1`;
+    const fileName = buildContractDocFileName(shortCode, data.artist || data.fullName);
+    if (contractDocLink) {
+      return { name: fileName, webViewLink: contractDocLink };
+    }
+    if (!docRef.current) {
+      throw new Error('Không đọc được nội dung hợp đồng để xuất bản sao.');
+    }
+
+    const clone = docRef.current.cloneNode(true) as HTMLElement;
+    const sigEl = clone.querySelector('.sgn');
+    if (sigEl && !sigEl.textContent?.trim()) {
+      sigEl.textContent = `Đã xác nhận điện tử ngày ${new Date().toLocaleDateString('vi-VN')}`;
+    }
+
+    const uploaded = await uploadContractDocToDriveFolder({
+      fileName,
+      bodyHtml: clone.innerHTML,
+    });
+    setContractDocLink(uploaded.webViewLink);
+    return { name: uploaded.name, webViewLink: uploaded.webViewLink };
+  };
+
+  const handleStep5GoogleSignIn = async () => {
+    setError('');
+    setDriveSigningIn(true);
+    try {
+      const { user, accessToken } = await googleSignIn();
+      setHasDriveToken(Boolean(accessToken));
+      setDriveEmail(user.email || '');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không kết nối được tài khoản Google. Vui lòng thử lại.'
+      );
+    } finally {
+      setDriveSigningIn(false);
+    }
+  };
+
   const handleSignAndDownloadPdf = async () => {
     setError('');
     if (!data.agree || normalizeText(data.signName) !== normalizeText(data.fullName)) {
@@ -323,64 +488,89 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
 
     setBusy(true);
     try {
-      if (!data.savedOrderId) {
-        setStatusMessage('Đang lưu đơn lên hệ thống…');
-        const answerKeys = [
-          ...BASIC_QUESTIONS.map((q) => q.key),
-          ...PLUS_QUESTIONS.map((q) => q.key),
-          'plusStyleOther',
-          'hex',
-          'ref',
-          'sigConcept',
-          'sigDomain',
-          'sigAssets',
-        ] as Array<keyof PortalFormState>;
-
-        const answers = Object.fromEntries(
-          answerKeys
-            .map((k) => [k, data[k]])
-            .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
-        );
-        const links = Object.fromEntries(
-          PLATFORM_LINKS.map((l) => [l.key, data[l.key]]).filter(([, v]) => Boolean(v))
-        );
-
-        const json = await createServiceOrder({
-          code: data.short,
-          email: data.email,
-          service: 'artist-profile',
-          package: data.pkg || 'basic',
-          months: data.mo || 1,
-          signName: data.signName.trim(),
-          answers,
-          links,
-        });
-
-        setData((prev) => ({ ...prev, savedOrderId: json.orderId }));
-        onOrderCreated({
-          id: json.orderId,
-          seq: Number(data.short.split('-').pop() || 0),
-          service: 'artist-profile',
-          package: data.pkg || 'basic',
-          months: data.mo || 1,
-          amount: json.amount,
-          answers: JSON.stringify(answers),
-          sign_name: data.signName.trim(),
-          status: json.status || 'pending_payment',
-          created_at: new Date().toISOString(),
-        });
-      }
+      await ensureOrderSaved();
 
       setStatusMessage('Đang tạo PDF…');
       await exportContractPdf(docRef.current, data.short);
+
+      let docSavedNote = '';
+      if (getAccessToken() && !contractDocLink) {
+        try {
+          setStatusMessage('Đang gửi bản sao hợp đồng (file Doc) lên Google Drive…');
+          await ensureContractDocUploaded();
+          docSavedNote = ' Bản sao hợp đồng (file Doc) cũng đã được gửi lên Google Drive.';
+        } catch {
+          docSavedNote = '';
+        }
+      }
+
       setStatusMessage(
-        'Đã tạo hợp đồng PDF. Gửi tệp này cùng tư liệu (ảnh, Biography…) và chứng từ thanh toán tới vietnamesesoundteam@gmail.com để Vietnamese Sound Label thiết lập hồ sơ.'
+        `Đã tạo hợp đồng PDF.${docSavedNote} Gửi tệp này cùng tư liệu (ảnh, Biography…) và chứng từ thanh toán tới vietnamesesoundteam@gmail.com để Vietnamese Sound Label thiết lập hồ sơ.`
       );
     } catch (err) {
       setError(`Không tạo được PDF: ${err instanceof Error ? err.message : String(err)}`);
       setStatusMessage('');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleCompleteAndGoHome = async () => {
+    setError('');
+    if (!data.agree || normalizeText(data.signName) !== normalizeText(data.fullName)) {
+      setError('Hãy tích xác nhận và gõ đúng họ tên đã đăng ký để hoàn tất hợp đồng.');
+      return;
+    }
+
+    if (!getAccessToken()) {
+      setDriveSigningIn(true);
+      try {
+        const { user, accessToken } = await googleSignIn();
+        setHasDriveToken(Boolean(accessToken));
+        setDriveEmail(user.email || '');
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Vui lòng kết nối Google Drive để gửi bản sao hợp đồng (file Doc) khi hoàn tất.'
+        );
+        return;
+      } finally {
+        setDriveSigningIn(false);
+      }
+    }
+
+    setCompleting(true);
+    try {
+      await ensureOrderSaved();
+      setStatusMessage('Đang gửi bản sao hợp đồng (file Doc) lên Google Drive…');
+      const uploadedDoc = await ensureContractDocUploaded();
+      const finishedCode = data.code || `${data.short || `${config.codePrefix}-1`}/HĐHT-VSL`;
+
+      setCompletionNotice({
+        code: finishedCode,
+        docLink: uploadedDoc.webViewLink,
+        docName: uploadedDoc.name,
+      });
+      setContractDocLink('');
+      setStatusMessage('');
+      onLoginOrdersLoaded([]);
+      setData({ ...INITIAL_FORM_STATE });
+      setQuestionIdx(0);
+      setStep(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể gửi bản sao hợp đồng lên Google Drive, vui lòng thử lại.'
+      );
+      if (!getAccessToken()) {
+        setHasDriveToken(false);
+      }
+      setStatusMessage('');
+    } finally {
+      setCompleting(false);
     }
   };
 
@@ -410,6 +600,9 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
                     toggleMultiOption(key as 'b_content' | 'p_areas', opt);
                   } else {
                     updateField(key, opt as never);
+                    if (key === 'b_cover' && opt === 'Sử dụng ảnh tôi cung cấp') {
+                      setQuestionIdx(safeQuestionIdx + 1);
+                    }
                   }
                 }}
               />
@@ -446,6 +639,31 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
             </h1>
             <p className="vsl-mut">Trước khi bắt đầu, xin hãy đăng nhập theo nội dung sau.</p>
           </section>
+
+          {completionNotice && (
+            <div
+              className="vsl-box"
+              style={{
+                borderColor: 'color-mix(in srgb, #10b981 55%, var(--ln))',
+                background: 'color-mix(in srgb, #10b981 10%, var(--card))',
+              }}
+            >
+              <p style={{ margin: '0 0 4px', fontWeight: 700 }}>
+                ✓ Đã hoàn tất hợp đồng {completionNotice.code}
+              </p>
+              <p style={{ margin: 0, fontSize: '14px', color: 'var(--mut)' }}>
+                Bản sao hợp đồng (file Doc):{' '}
+                <a
+                  href={completionNotice.docLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="vsl-lnk"
+                >
+                  {completionNotice.docName}
+                </a>
+              </p>
+            </div>
+          )}
 
           <fieldset className="vsl-fieldset">
             <legend>Bạn đã có mã hợp đồng chưa?</legend>
@@ -555,7 +773,7 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
 
           <fieldset className="vsl-fieldset">
             <legend>Bạn đang đăng ký với tư cách nào?</legend>
-            {renderOptions('role', ['Nghệ sĩ cá nhân', 'Đại diện nghệ sĩ', 'Quản lý', 'Label'])}
+            {renderOptions('role', ['Nghệ sĩ cá nhân', 'Đại diện nghệ sĩ'])}
           </fieldset>
 
           <fieldset className="vsl-fieldset">
@@ -806,28 +1024,36 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
           </h2>
           <div className="vsl-pg">
             <span>
-              Câu {Math.min(questionIdx, totalStep3Questions - 1) + 1}/{totalStep3Questions}
+              Câu {safeQuestionIdx + 1}/{totalStep3Questions}
             </span>
             <i>
               <b
                 style={{
-                  width: `${((Math.min(questionIdx, totalStep3Questions - 1) + 1) / totalStep3Questions) * 100}%`,
+                  width: `${((safeQuestionIdx + 1) / totalStep3Questions) * 100}%`,
                 }}
               />
             </i>
           </div>
 
-          <div key={questionIdx} className="vsl-qa">
-            {questionIdx < activeQuestions.length ? (
+          <div key={safeQuestionIdx} className="vsl-qa">
+            {activeStep3Item?.kind === 'question' ? (
               <fieldset className="vsl-fieldset">
-                <legend>{activeQuestions[questionIdx].question}</legend>
+                <legend>{activeStep3Item.def.question}</legend>
                 {renderOptions(
-                  activeQuestions[questionIdx].key,
-                  activeQuestions[questionIdx].options,
-                  Boolean(activeQuestions[questionIdx].multi),
+                  activeStep3Item.def.key,
+                  activeStep3Item.def.options,
+                  Boolean(activeStep3Item.def.multi),
                   true
                 )}
               </fieldset>
+            ) : activeStep3Item?.kind === 'cover_upload' ? (
+              <CoverUploadCard
+                contractShortCode={data.short || `${config.codePrefix}-1`}
+                uploadedFiles={data.coverDriveFiles || []}
+                onUploadedFilesChange={(files) => updateField('coverDriveFiles', files)}
+                onError={setError}
+                onUploadBusyChange={setUploadBusy}
+              />
             ) : (
               <fieldset className="vsl-fieldset">
                 <legend>Thông tin thiết kế riêng</legend>
@@ -868,15 +1094,21 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
             <button
               type="button"
               className="vsl-btn ghost"
+              disabled={uploadBusy}
               onClick={() => {
-                if (questionIdx > 0) setQuestionIdx((prev) => prev - 1);
+                if (safeQuestionIdx > 0) setQuestionIdx(safeQuestionIdx - 1);
                 else goStep(2);
               }}
             >
               Quay lại
             </button>
-            <button type="button" className="vsl-btn" onClick={handleStep3Next}>
-              {questionIdx === totalStep3Questions - 1 ? 'Tiếp tục' : 'Câu tiếp theo'}
+            <button
+              type="button"
+              className="vsl-btn"
+              disabled={uploadBusy}
+              onClick={handleStep3Next}
+            >
+              {safeQuestionIdx === totalStep3Questions - 1 ? 'Tiếp tục' : 'Câu tiếp theo'}
             </button>
           </div>
         </>
@@ -999,19 +1231,130 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
               />
             </label>
 
+            <div
+              style={{
+                marginTop: '14px',
+                marginBottom: '14px',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: '1px solid var(--ln)',
+                background: 'color-mix(in srgb, var(--soft) 45%, var(--card))',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              {!hasDriveToken ? (
+                <>
+                  <div style={{ fontSize: '13.5px', color: 'var(--mut)', flex: '1 1 240px' }}>
+                    Kết nối Google Drive để gửi tự động bản sao hợp đồng (file Doc) vào{' '}
+                    <a
+                      href={CONTRACT_DRIVE_FOLDER_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="vsl-lnk"
+                    >
+                      thư mục lưu trữ
+                    </a>{' '}
+                    khi hoàn tất:
+                  </div>
+                  <button
+                    type="button"
+                    className="gsi-material-button"
+                    disabled={driveSigningIn || busy || completing}
+                    onClick={handleStep5GoogleSignIn}
+                  >
+                    <div className="gsi-material-button-state" />
+                    <div className="gsi-material-button-content-wrapper">
+                      <div className="gsi-material-button-icon">
+                        <svg
+                          version="1.1"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 48 48"
+                          style={{ display: 'block' }}
+                        >
+                          <path
+                            fill="#EA4335"
+                            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                          />
+                          <path
+                            fill="#4285F4"
+                            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                          />
+                          <path fill="none" d="M0 0h48v48H0z" />
+                        </svg>
+                      </div>
+                      <span className="gsi-material-button-contents">
+                        {driveSigningIn ? 'Đang kết nối…' : 'Sign in with Google'}
+                      </span>
+                      <span style={{ display: 'none' }}>Sign in with Google</span>
+                    </div>
+                  </button>
+                </>
+              ) : (
+                <div style={{ fontSize: '13.5px' }}>
+                  ✓ Đã kết nối Google Drive{driveEmail ? ` (${driveEmail})` : ''} — khi hoàn tất,
+                  bản sao hợp đồng (file Doc) sẽ được lưu vào{' '}
+                  <a
+                    href={CONTRACT_DRIVE_FOLDER_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="vsl-lnk"
+                  >
+                    thư mục Drive
+                  </a>
+                  .
+                  {contractDocLink && (
+                    <>
+                      {' '}
+                      <a
+                        href={contractDocLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="vsl-lnk"
+                        style={{ fontWeight: 700 }}
+                      >
+                        Mở bản sao đã gửi ›
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
             {error && <div className="vsl-err">{error}</div>}
             <div className="vsl-nav">
-              <button type="button" className="vsl-btn ghost" onClick={() => goStep(4, true)}>
+              <button
+                type="button"
+                className="vsl-btn ghost"
+                disabled={busy || completing}
+                onClick={() => goStep(4, true)}
+              >
                 Quay lại
               </button>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                <button type="button" className="vsl-btn ghost" onClick={() => window.print()}>
+                <button
+                  type="button"
+                  className="vsl-btn ghost"
+                  disabled={busy || completing}
+                  onClick={() => window.print()}
+                >
                   In hợp đồng
                 </button>
                 <button
                   type="button"
                   className="vsl-btn"
-                  disabled={busy}
+                  disabled={busy || completing}
                   onClick={handleSignAndDownloadPdf}
                 >
                   {busy ? 'Đang tạo PDF…' : 'Tải hợp đồng PDF'}
@@ -1036,6 +1379,18 @@ export const ArtistPortal: React.FC<ArtistPortalProps> = ({
               </p>
             )}
           </div>
+
+          <button
+            type="button"
+            className="vsl-btn no-print"
+            disabled={busy || completing || driveSigningIn}
+            onClick={handleCompleteAndGoHome}
+            style={{ width: '100%', padding: '15px 20px', fontSize: '16px', marginTop: '4px' }}
+          >
+            {completing
+              ? 'Đang hoàn tất & gửi bản sao hợp đồng…'
+              : 'Hoàn tất & Quay lại trang chủ'}
+          </button>
         </>
       )}
     </>

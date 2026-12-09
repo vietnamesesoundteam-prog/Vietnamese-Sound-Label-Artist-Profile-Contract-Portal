@@ -658,16 +658,20 @@ export const LegalContractDocument: React.FC<LegalContractDocumentProps> = ({
                   {chk(data.b_palette, 'Đỏ – Đen')} Đỏ – Đen{' '}
                   {chk(data.b_palette, 'Xanh dương')} Xanh dương {chk(data.b_palette, 'Tím')} Tím{' '}
                   {chk(data.b_palette, 'Hồng')} Hồng {chk(data.b_palette, 'Nâu – Be')} Nâu – Be{' '}
-                  {chk(data.b_palette, 'Theo gợi ý của DaraNox')} Theo gợi ý của DaraNox
+                  {chk(data.b_palette, 'Hệ thống tự chọn màu')} Hệ thống tự chọn màu
                 </td>
               </tr>
               <tr>
                 <td>3</td>
-                <td>Hình thức hiển thị ảnh bìa</td>
+                <td>Hiển thị hình ảnh cá nhân / logo</td>
                 <td>
                   {chk(data.b_cover, 'Sử dụng ảnh tôi cung cấp')} Sử dụng ảnh tôi cung cấp{' '}
-                  {chk(data.b_cover, 'Sử dụng hình nền có sẵn của hệ thống')} Sử dụng hình nền có
-                  sẵn của hệ thống
+                  {chk(data.b_cover, 'Không hiển thị hình ảnh')} Không hiển thị hình ảnh
+                  {data.coverDriveFiles?.length ? (
+                    <div style={{ marginTop: '3px', fontSize: '13px' }}>
+                      Tệp đã tải lên Drive: {data.coverDriveFiles.join(', ')}
+                    </div>
+                  ) : null}
                 </td>
               </tr>
               <tr>

@@ -59,6 +59,7 @@ export interface PortalFormState {
   b_style: string;
   b_palette: string;
   b_cover: string;
+  coverDriveFiles: string[];
   b_content: string[];
   b_feat: string;
   p_style: string;
@@ -114,6 +115,7 @@ export const INITIAL_FORM_STATE: PortalFormState = {
   b_style: '',
   b_palette: '',
   b_cover: '',
+  coverDriveFiles: [],
   b_content: [],
   b_feat: '',
   p_style: '',
@@ -228,7 +230,7 @@ export const BASIC_QUESTIONS: QuestionDef[] = [
   },
   {
     key: 'b_palette',
-    question: 'Bạn muốn sử dụng bảng màu nào?',
+    question: 'Vui lòng lựa chọn bảng màu chủ đề của trang Artist Profile',
     options: [
       'Đen – Trắng',
       'Đỏ – Đen',
@@ -236,13 +238,13 @@ export const BASIC_QUESTIONS: QuestionDef[] = [
       'Tím',
       'Hồng',
       'Nâu – Be',
-      'Theo gợi ý của DaraNox',
+      'Hệ thống tự chọn màu',
     ],
   },
   {
     key: 'b_cover',
-    question: 'Bạn muốn hiển thị ảnh bìa theo hình thức nào?',
-    options: ['Sử dụng ảnh tôi cung cấp', 'Sử dụng hình nền có sẵn của hệ thống'],
+    question: 'Bạn muốn hiển thị hình ảnh cá nhân/ logo theo hình thức nào?',
+    options: ['Sử dụng ảnh tôi cung cấp', 'Không hiển thị hình ảnh'],
   },
   {
     key: 'b_content',
