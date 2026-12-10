@@ -35,7 +35,6 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<LegalModalType>(null);
   const [musicOn, setMusicOn] = useState(false);
   const [showPreviewBar, setShowPreviewBar] = useState(isEditingEnv);
-  const [themeOverride, setThemeOverride] = useState<'auto' | 'dark' | 'light'>('auto');
 
   const [config, setConfig] = useState<PublicConfig>({
     codePrefix: '071226',
@@ -65,18 +64,13 @@ export default function App() {
     const root = document.documentElement;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      if (themeOverride === 'auto') {
-        root.removeAttribute('data-theme');
-        root.classList.toggle('dark', mq.matches);
-      } else {
-        root.setAttribute('data-theme', themeOverride);
-        root.classList.toggle('dark', themeOverride === 'dark');
-      }
+      root.removeAttribute('data-theme');
+      root.classList.toggle('dark', mq.matches);
     };
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [themeOverride]);
+  }, []);
 
   useEffect(() => {
     const startOnFirstInteraction = (e: Event) => {
@@ -129,16 +123,6 @@ export default function App() {
     setStep(next);
     setQuestionIdx(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const cycleTheme = () => {
-    setThemeOverride((prev) => {
-      if (prev === 'auto') {
-        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        return isDark ? 'light' : 'dark';
-      }
-      return prev === 'dark' ? 'light' : 'dark';
-    });
   };
 
   return (
@@ -276,14 +260,6 @@ export default function App() {
         ·{' '}
         <button type="button" className="vsl-lnk" onClick={() => setActiveModal('privacy')}>
           Chính sách quyền riêng tư
-        </button>{' '}
-        ·{' '}
-        <button
-          type="button"
-          className="vsl-lnk"
-          onClick={() => setView(view === 'services' ? 'portal' : 'services')}
-        >
-          Dịch vụ khác
         </button>
         {isEditingEnv && (
           <>
@@ -297,11 +273,7 @@ export default function App() {
               Quản trị
             </button>
           </>
-        )}{' '}
-        ·{' '}
-        <button type="button" className="vsl-lnk" onClick={cycleTheme}>
-          Đổi màu nền
-        </button>
+        )}
         {isEditingEnv && (
           <>
             {' '}
